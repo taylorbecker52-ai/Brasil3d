@@ -70,7 +70,7 @@ canvas{display:block;width:100%;height:100%}
 .ib{flex:none;width:34px;height:34px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font-size:15px;cursor:pointer;padding:0}
 .ib[aria-pressed="true"]{background:#f5b700;border-color:#f5b700}
 .mb button.tg[aria-pressed="true"]{background:#f5b700;color:#111;border-color:#f5b700}
-#en input+input{margin-top:8px}.mc input:disabled,.mb button:disabled{opacity:.6}
+#en input+input{margin-top:8px}#enu{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}.mc input:disabled,.mb button:disabled{opacity:.6}
 #rdb{position:absolute;left:8px;bottom:116px;z-index:6;height:46px;border-radius:23px;padding:0 14px;border:1px solid rgba(255,255,255,.25);background:rgba(10,30,50,.78);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
 .rdw{display:flex;align-items:center;gap:14px;margin-top:8px}
 .bq{flex:none;width:84px;height:104px;border-radius:14px;background:var(--bg);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.6))}
@@ -85,13 +85,13 @@ canvas{display:block;width:100%;height:100%}
 </style>
 <div class="app">
 <h1>🇧🇷 Brasil 3D</h1>
-<p class="sub">Arraste para mover o mapa para qualquer lado. Dois dedos (ou botão direito) giram e aproximam.</p>
+<p class="sub">Arraste para mover o mapa para qualquer lado. Dois dedos (ou botão direito) giram e aproximam. <span style="opacity:.55">· versão 4</span></p>
 <div id="v"><canvas id="lb" style="position:absolute;inset:0;pointer-events:none;z-index:2"></canvas><div id="ld">Carregando mapa 3D…</div><div class="tp" id="tp" hidden></div><div class="ht" id="ht" hidden></div><button id="rkb">🏆 Ranking</button><button id="bpn" hidden>👑 Painel do bonde</button><button id="rdb" hidden>💸 Renda do bonde</button><button id="adb" hidden>🛠️ Admin</button><button id="mnb" hidden>🏙️ Dominar município</button><div class="sd"><button id="bp" title="Aproximar">＋</button><button id="bm" title="Afastar">−</button><button id="br" title="Reiniciar vista">⌖</button><button id="bf" class="tx">🔴 Favelas</button><button id="bd" class="tx" title="Bonde">🔥 Criar bonde</button><button id="bt2" class="tx" title="Marcar território">🚩 Marcar território</button></div></div>
 
 <div class="md" id="mt" hidden><div class="mc"><b id="mtt"></b><p id="mtp"></p><div class="mb"><button id="mtc">Cancelar</button><button class="pr" id="mtk">Marcar</button></div></div></div>
 <div class="md" id="md" hidden><div class="mc"><b id="bnt">Criar seu bonde</b><p id="bnp">Esse nome aparece no ranking. Dê um nome ao seu bonde para continuar.</p><input id="bn" maxlength="30" placeholder="Nome do bonde" autocomplete="off"><p style="margin:12px 0 0">Cor do bonde</p><div class="sw" id="sw"></div><div class="er" id="be"></div><div class="mb"><button id="bc">Cancelar</button><button class="pr" id="bs">Criar bonde</button></div></div></div>
 <div class="md" id="en" hidden><div class="mc"><b id="ent"></b><p id="enp"></p><input id="enn" maxlength="20" placeholder="Seu nome" autocomplete="name"><input id="enm" type="email" maxlength="80" placeholder="Seu e-mail" autocomplete="email" inputmode="email" autocapitalize="off"><input id="enw" type="password" maxlength="60" placeholder="Senha (mínimo 6 caracteres)" autocomplete="new-password"><div class="er" id="ene"></div><div class="rkn" id="enu" style="word-break:break-all;user-select:all"></div><div class="mb"><button type="button" id="enc" hidden>Cancelar</button><button type="button" class="pr" id="enk">Criar conta</button></div><div class="mb"><button type="button" id="enl">Já tenho conta</button></div></div></div>
-<div class="md" id="ad" hidden><div class="mc"><b>🛠️ Painel de admin</b><p id="adp"></p><input id="adv" inputmode="numeric" placeholder="Quanto dinheiro?" autocomplete="off"><div class="mb"><button type="button" class="pr" id="ada">Adicionar</button><button type="button" id="ads">Definir total</button></div><div class="mb"><button type="button" class="ak" data-v="1000">+1 mil</button><button type="button" class="ak" data-v="50000">+50 mil</button><button type="button" class="ak" data-v="1000000">+1 mi</button></div><div class="er" id="ade"></div><div class="mb"><button type="button" id="adx">Fechar</button></div></div></div>
+<div class="md" id="ad" hidden><div class="mc"><b>🛠️ Painel de admin</b><p id="adp"></p><input id="adv" inputmode="numeric" placeholder="Quanto dinheiro?" autocomplete="off"><div class="mb"><button type="button" class="pr" id="ada">Adicionar</button><button type="button" id="ads">Definir total</button></div><div class="mb"><button type="button" class="ak" data-v="1000">+1 mil</button><button type="button" class="ak" data-v="50000">+50 mil</button><button type="button" class="ak" data-v="1000000">+1 mi</button></div><div class="er" id="ade"></div><div class="rkn">Removidos do ranking</div><ul class="rl" id="adr"></ul><div class="mb"><button type="button" id="adx">Fechar</button></div></div></div>
 <div class="md" id="rd" hidden><div class="mc"><b>💸 Renda do bonde</b><p>Seu território rende dinheiro extra. Cada nível rende mais por segundo e, de tempos em tempos, a renda dobra.</p><div class="rdw"><div class="bq" id="rdq"><svg viewBox="0 0 60 90" width="60" height="90" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="16" r="10" fill="currentColor"/><path d="M30 28V58M30 36L12 48M30 36L48 48M30 58L16 82M30 58L44 82"/></g></svg></div><div class="rdi"><b id="rdl"></b><span class="rg" id="rdg"></span><button type="button" class="ev" id="rde">⬆️ Evoluir</button></div></div><div class="er" id="rdm"></div><div class="mb"><button class="pr" id="rdx">Fechar</button></div></div></div>
 <div class="md" id="pn" hidden><div class="mc rk"><b>👑 Painel do bonde</b><div class="rkn" id="pnh"></div><div class="tabs"><button type="button" id="pt1" aria-pressed="true">👥 Membros</button><button type="button" id="pt2" aria-pressed="false">⭐ Líderes</button></div>
 <div id="pa1"><div class="pf"><input id="pnn" maxlength="24" placeholder="Nome da pessoa" autocomplete="off"><input id="pnr" maxlength="24" placeholder="Cargo (escreva o que quiser)" list="cargos" autocomplete="off"><datalist id="cargos"><option value="Braço direito"><option value="Gerente"><option value="Tesoureiro"><option value="Recrutador"><option value="Segurança"><option value="Membro"></datalist></div><div class="mb"><button type="button" class="tg" id="pnl" aria-pressed="false">⭐ Líder</button><button type="button" class="pr" id="pna">Adicionar</button></div><div class="er" id="pne"></div><ul class="rl" id="pl1"></ul></div>
@@ -116,7 +116,7 @@ var FIREBASE_CONFIG={
   measurementId: "G-E07553TH6Y"
 };
 // Quem pode abrir o painel de admin. Cole seu ID aqui (aparece ao tocar no ✏️ do Painel do bonde).
-var ADMIN_UIDS=["R8r1AAWf1Fge4diE2tYY2aBwLPt1","vdHMqWdci2eeS52t9ipszoFLfT93"]; // ex.: ["AbC123..."] — só quem tiver esse ID vê o botão 🛠️ Admin
+var ADMIN_UIDS=["R8r1AAWf1Fge4diE2tYY2aBwLPt1","vdHMqWdci2eeS52t9ipszoFLfT93","hN6EGNsAurgiIGD4MXytH5dL7ZJ2","hN6EGNsAurgilGD4MXytH5dL7ZJ2"]; // ex.: ["AbC123..."] — só quem tiver esse ID vê o botão 🛠️ Admin
 /* ================================================= */
 (function(){
  var ok=typeof firebase!=="undefined"&&FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.apiKey.indexOf("COLE")<0,ready=null;
@@ -340,7 +340,7 @@ b.onclick=function(){var tem=window.getMoney?window.getMoney():0;document.getEle
 document.getElementById("bc").onclick=function(){m.hidden=true};document.getElementById("bs").onclick=save;
 i.onkeydown=function(ev){if(ev.key==="Enter")save()};r()})();
 (function(){var mk=false,pend=-1,tm=0,$=function(x){return document.getElementById(x)};
-var restoring=false,mm=false,pendM=null,MUN={},busyM=false,MUNCUSTO=5000,MUNTAKE=15000,uid="local",db=null,online=false,FAV={},BON={},money=0,lastT=Date.now(),LT=0,CD=2*24*3600*1000,gotMoney=false,migrated=false,bonReady=false,wb=false,wbDirty=false;
+var restoring=false,ISADM=false,HID={},mm=false,pendM=null,MUN={},busyM=false,MUNCUSTO=5000,MUNTAKE=15000,uid="local",db=null,online=false,FAV={},BON={},money=0,lastT=Date.now(),LT=0,CD=2*24*3600*1000,gotMoney=false,migrated=false,bonReady=false,wb=false,wbDirty=false;
 window.BE="";try{window.BE=(localStorage.getItem("bondeEmail")||"").slice(0,80)}catch(x){}
 try{money=+localStorage.getItem("dinheiro")||0;LT=+localStorage.getItem("terrT")||0}catch(x){}
 var RL=0,RU=false;try{RL=Math.max(0,Math.floor(+localStorage.getItem("rendaN")||0));RU=localStorage.getItem("rendaOn")==="1"}catch(x){}
@@ -367,11 +367,19 @@ function writeBonde(){if(restoring||!db||!online||!bonReady||(!window.BN&&!windo
 // ranking
 function rows(){var cnt={},cm={},list=[],us={};for(var k in FAV){var u=FAV[k];cnt[u]=(cnt[u]||0)+1}for(var k2 in MUN){var u2=MUN[k2];cm[u2]=(cm[u2]||0)+1}
  for(var u in BON)us[u]=1;if(window.BN||window.BA)us[uid]=1;
- for(var u in us){var b=bon(u);var a0=String(u===uid?(window.BA||""):(b&&b.a||"")).slice(0,20);if(!b||(!b.n&&!a0))continue;list.push({n:String(b.n||""),dn:b.n?String(b.n):"👤 "+a0+" (sem bonde)",c:b.n?okc(b.c):"#868e96",t:cnt[u]||0,mu:cm[u]||0,d:Math.floor(u===uid?money:(+b.d||0)),m:u===uid?MEM:clean(b.m),a:String(u===uid?(window.BA||""):(b.a||"")).slice(0,20),me:u===uid})}return list}
+ for(var u in us){if(HID[u])continue;var b=bon(u);var a0=String(u===uid?(window.BA||""):(b&&b.a||"")).slice(0,20);if(!b||(!b.n&&!a0))continue;list.push({u:u,n:String(b.n||""),dn:b.n?String(b.n):"👤 "+a0+" (sem bonde)",c:b.n?okc(b.c):"#868e96",t:cnt[u]||0,mu:cm[u]||0,d:Math.floor(u===uid?money:(+b.d||0)),m:u===uid?MEM:clean(b.m),a:String(u===uid?(window.BA||""):(b.a||"")).slice(0,20),me:u===uid})}return list}
+function hideUser(r){var nm=String(r.dn||r.n||"essa pessoa");if(!confirm("Remover “"+nm+"” do ranking?"))return;
+ if(!db||!online){$("rkn").textContent="Sem conexão.";return}
+ db.doc("ocultos/"+r.u).set({n:nm.slice(0,40),at:Date.now()}).then(function(){HID[r.u]=nm.slice(0,40);refresh();admList()},function(){$("rkn").textContent="Não foi possível remover. Confira as regras do Firestore."})}
+function admList(){var ol=$("adr");if(!ol)return;ol.innerHTML="";var ks=Object.keys(HID);if(!ks.length){ol.appendChild(el("li",null,"Ninguém removido."));return}
+ ks.forEach(function(u){var li=el("li");li.appendChild(el("span","nm",HID[u]));var b=el("button","ib","↩️");b.type="button";b.title="Voltar ao ranking";
+  b.onclick=function(){db.doc("ocultos/"+u).delete().then(function(){delete HID[u];refresh();admList()},function(){adMsg("Não foi possível restaurar.")})};li.appendChild(b);ol.appendChild(li)})}
 function fill(ol,arr,val){ol.innerHTML="";if(!arr.length){var e=document.createElement("li");e.textContent="Ninguém no ranking ainda.";ol.appendChild(e);return}
  arr.forEach(function(r,i){var li=document.createElement("li");if(r.me)li.className="me";var p=document.createElement("span");p.className="pos";p.textContent=i<3?["🥇","🥈","🥉"][i]:(i+1)+"º";
   var dt=document.createElement("span");dt.className="dot";dt.style.background=r.c;var n=document.createElement("span");n.className="nm";n.textContent=r.dn||r.n;var v=document.createElement("span");v.className="vl";v.textContent=val(r);
-  li.appendChild(p);li.appendChild(dt);li.appendChild(n);li.appendChild(v);ol.appendChild(li)})}
+  li.appendChild(p);li.appendChild(dt);li.appendChild(n);li.appendChild(v);
+  if(ISADM&&r.u&&!r.me){var xb=document.createElement("button");xb.type="button";xb.className="ib";xb.textContent="🚫";xb.title="Remover do ranking";xb.onclick=function(){hideUser(r)};li.appendChild(xb)}
+  ol.appendChild(li)})}
 function renderRank(){var L=rows(),t=L.slice().sort(function(a,b){return b.t-a.t||b.d-a.d}),d=L.slice().sort(function(a,b){return b.d-a.d||b.t-a.t});
  var cb=function(r){return !!r.n};t=t.filter(cb);fill($("rk1"),t.slice(0,10),function(r){return r.t+" 🚩"});fill($("rk2"),d.slice(0,10),function(r){return "R$ "+r.d.toLocaleString("pt-BR")});
  fillLeaders(t.slice(0,15));fillCrim(d);fill($("rk5"),L.filter(cb).sort(function(a,b){return b.mu-a.mu||b.t-a.t}).slice(0,10),function(r){return r.mu+" 🏙️"});$("rkn").textContent=online?(L.length<2?"Só você aparece por enquanto. Quem entrar nesta página e escolher um nome aparece no ranking, mesmo sem bonde.":"Ranking compartilhado, atualizado ao vivo."):"Ranking compartilhado indisponível para você. Mostrando só você."}
@@ -450,7 +458,7 @@ function addMem(){var n=$("pnn").value.trim().replace(/ +/g," "),r=$("pnr").valu
  if(MEM.length>=MAXM){pe("Limite de "+MAXM+" membros no bonde.");return}
  MEM.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:n,r:r||"Membro",l:pLead?1:0});
  $("pnn").value="";$("pnr").value="";pLead=false;$("pnl").setAttribute("aria-pressed","false");pe("");memSave();renderPanel();$("pnn").focus()}
-function fillCrim(d){var top=d.slice(0,10).map(function(r){return {n:(r.a||"Dono")+(r.n?" · "+r.n:""),c:r.c,d:r.d,me:r.me}});
+function fillCrim(d){var top=d.slice(0,10).map(function(r){return {u:r.u,n:(r.a||"Dono")+(r.n?" · "+r.n:""),c:r.c,d:r.d,me:r.me}});
  fill($("rk4"),top,function(r){return "R$ "+r.d.toLocaleString("pt-BR")});
  $("rkc").textContent=d.length?"👑 Maior criminoso: "+(d[0].a||"Dono")+(d[0].n?" · "+d[0].n:""):""}
 function fillLeaders(arr){var ol=$("rk3");ol.innerHTML="";if(!arr.length){ol.appendChild(el("li",null,"Crie um bonde para aparecer aqui."));return}
@@ -478,12 +486,12 @@ $("rde").onclick=function(){$("rdm").style.color="";var c=rendaCusto();if(!windo
 function adNum(){var s=$("adv").value.replace(/\D/g,"");return s?Math.min(1e12,parseInt(s,10)):-1}
 function adMsg(s){$("ade").textContent=s;$("adp").textContent="Seu dinheiro: R$ "+Math.floor(money).toLocaleString("pt-BR")}
 function adGive(n,set){money=set?n:money+n;saveMoney();window.upTop();writeBonde();refresh();adMsg(set?"Dinheiro definido.":"+R$ "+n.toLocaleString("pt-BR")+" adicionados.")}
-$("adb").onclick=function(){$("adv").value="";adMsg("");$("ad").hidden=false};
+$("adb").onclick=function(){$("adv").value="";adMsg("");admList();$("ad").hidden=false};
 $("adx").onclick=function(){$("ad").hidden=true};
 $("ada").onclick=function(){var n=adNum();if(n<=0){adMsg("Digite um valor maior que 0.");return}adGive(n,false)};
 $("ads").onclick=function(){var n=adNum();if(n<0){adMsg("Digite o valor total.");return}adGive(n,true)};
 document.querySelectorAll(".ak").forEach(function(b){b.onclick=function(){adGive(+b.dataset.v,false)}});
-(async function(){try{var cl=window.claude;if(!cl||!cl.use)return;var u=await cl.use("user");if(!u)return;if(await u.isOwner())$("adb").hidden=false}catch(x){}})();
+(async function(){try{var cl=window.claude;if(!cl||!cl.use)return;var u=await cl.use("user");if(!u)return;if(await u.isOwner()){ISADM=true;$("adb").hidden=false;refresh();admList()}}catch(x){}})();
 // conta: nome + e-mail + senha (Firebase Authentication). Quem já jogava mantém o mesmo ID.
 var EMRE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,emMode="new";
 function aerr(e){var c=(e&&e.code)||"";
@@ -503,7 +511,7 @@ function entryUI(){var m=emMode;
  $("enw").autocomplete=m==="login"?"current-password":"new-password";$("enw").placeholder=m==="login"?"Sua senha":"Senha (mínimo 6 caracteres)";
  $("enk").textContent=m==="login"?"Entrar":m==="edit"?"Salvar":"Criar conta";$("enl").hidden=m==="edit";$("enl").textContent=m==="login"?"Criar conta nova":"Já tenho conta";$("ene").textContent=""}
 function entry(edit){emMode=edit&&window.BE?"edit":"new";entryUI();
- $("enu").textContent=edit&&window.MYUID?"Seu ID: "+window.MYUID:"";
+ $("enu").textContent=edit&&window.MYUID?"Seu ID: "+window.MYUID+(ISADM?" (admin)":""):"";
  $("enn").value=window.BA||"";$("enm").value=window.BE||"";$("enw").value="";$("enk").disabled=false;$("enc").hidden=!edit;$("en").hidden=false;
  var f=emMode==="edit"?"enn":(window.BA?"enm":"enn");setTimeout(function(){$(f).focus()},50)}
 function entryDone(v,em,st){var edit=emMode==="edit";window.BA=v;window.BE=em;
@@ -541,6 +549,7 @@ if(!window.BA||!window.BE)entry(false);
  d.collection("favelas").onSnapshot(function(sn){var m={};sn.docs.forEach(function(x){var v=x.data();if(v&&v.u)m[x.id]=String(v.u)});FAV=m;
   if(!migrated&&!sn.metadata.fromCache){migrated=true;localF.forEach(function(k){if(!FAV[k]){FAV[k]=uid;d.doc("favelas/"+k).set({u:uid,at:Date.now()}).catch(function(){})}});if(localF.length){try{localStorage.removeItem("terr3");localStorage.removeItem("terr4")}catch(x){}}}
   applyAll();window.upTop();refresh()},function(){});
+ d.collection("ocultos").onSnapshot(function(sn){var m={};sn.docs.forEach(function(x){var v=x.data();m[x.id]=String((v&&v.n)||"?")});HID=m;refresh();if(ISADM)admList()},function(){});
  d.collection("municipios").onSnapshot(function(sn){var m={};sn.docs.forEach(function(x){var v=x.data();if(v&&v.u)m[x.id]=String(v.u)});MUN=m;applyAll();window.upTop();refresh()},function(){});
  d.collection("bondes").onSnapshot(function(sn){var m={};sn.docs.forEach(function(x){m[x.id]=x.data()});BON=m;var o=m[uid];if(o&&!gotMem&&!sn.metadata.fromCache){gotMem=true;if(o.n&&!window.BN&&window.setBonde)window.setBonde(o.n,o.c);if(+o.r>RL){RL=Math.floor(+o.r);rendaSave();rendaUI()}if(!MEM.length&&Array.isArray(o.m)&&o.m.length){MEM=clean(o.m);memLocal();renderPanel()}}if(o&&!gotMoney){gotMoney=true;if((+o.d||0)>money)money=+o.d}
   if(!bonReady&&!sn.metadata.fromCache){bonReady=true;writeBonde()}applyAll();window.upTop();refresh()},function(){});
