@@ -1,0 +1,486 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Brasil 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Mapa 3D interativo do Brasil com estados em relevo, rios, florestas e favelas em vermelho. Crie um bonde por R$ 50.000 com nome e cor, use o painel do dono para adicionar pessoas com o cargo que quiser e marcar líderes, veja a lista de líderes no ranking, pinte favelas na cor do seu bonde e evolua a renda do bonde para ganhar mais dinheiro por segundo.">
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f7f4;--fg:#1c2420;--mut:#5d6b63;--card:#fff;--bd:#d8ddd6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121815;--fg:#eaf0ec;--mut:#9aa9a0;--card:#1c2621;--bd:#34423a}}
+:root[data-theme="dark"]{--bg:#121815;--fg:#eaf0ec;--mut:#9aa9a0;--card:#1c2621;--bd:#34423a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{max-width:760px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
+h1{font-size:20px;margin:2px 0}
+.sub{color:var(--mut);font-size:13px;margin:0 0 8px}
+#v{position:relative;width:100%;height:min(66vh,640px);min-height:360px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#1b6a96,#06223d);touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;background:#06223d}
+.bt{display:flex;gap:8px;margin-top:8px}
+.bt button{flex:1;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:12px;padding:11px;font-size:16px;font-weight:700;cursor:pointer}
+.info{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-top:8px;text-align:center}
+.info b{font-size:19px;display:block}.info span{color:var(--mut);font-size:14px}
+.bd2{display:block;width:100%;margin-top:8px;background:#e8590c;color:#fff;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:700;cursor:pointer}
+.md{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.md[hidden]{display:none}
+.mc{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:16px;padding:18px;width:100%;max-width:380px}
+.mc b{font-size:19px}.mc p{color:var(--mut);font-size:14px;margin:6px 0 10px}
+.mc input{width:100%;font-size:17px;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--fg)}
+.er{color:#d64545;font-size:13px;min-height:18px;margin-top:6px}
+.mb{display:flex;gap:8px;margin-top:8px}
+.mb button{flex:1;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font-size:16px;font-weight:600;cursor:pointer}
+.mb .pr{background:#e8590c;color:#fff;border:0}
+.sd{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:6}
+.sd button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,30,50,.78);color:#fff;font-size:20px;cursor:pointer}
+.tp{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(232,89,12,.94);color:#fff;font-weight:800;font-size:16px;padding:8px 16px;border-radius:999px;max-width:78%;text-align:center;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp[hidden],.ht[hidden]{display:none}
+.ht{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(0,0,0,.75);color:#fff;font-size:14px;padding:8px 14px;border-radius:12px;max-width:86%;text-align:center;pointer-events:none}
+.sd{align-items:flex-end}
+.sd button.tx{width:auto;border-radius:23px;padding:0 14px;font-size:14px;font-weight:700;white-space:nowrap}
+.ht{top:52px;bottom:auto}
+.sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.sw button{width:34px;height:34px;border-radius:50%;border:2px solid var(--bd);cursor:pointer;padding:0}
+.sw button[aria-pressed="true"]{outline:3px solid var(--fg);outline-offset:2px}
+.mc .sw input{width:44px;height:34px;padding:0;border:0;background:none;cursor:pointer}
+#rkb{position:absolute;left:8px;bottom:8px;z-index:6;height:46px;border-radius:23px;padding:0 14px;border:1px solid rgba(255,255,255,.25);background:rgba(10,30,50,.78);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.mc.rk{max-height:86vh;overflow:auto}
+.rkn{color:var(--mut);font-size:13px;margin-top:6px}
+.tabs{display:flex;gap:6px;margin-top:12px}
+.tabs button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font-size:14px;font-weight:700;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:#e8590c;color:#fff;border-color:#e8590c}
+.rl{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.rl li{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;background:var(--bg);font-size:14px}
+.rl li.me{outline:2px solid #e8590c}
+.rl .pos{width:28px;text-align:center;flex:none}
+.rl .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.rl .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rl .vl{font-variant-numeric:tabular-nums;font-weight:700;flex:none}
+.tabs{flex-wrap:wrap}
+.tabs button{padding:9px 4px;font-size:13px;flex:1 1 40%}
+.rl li.lg{flex-direction:column;align-items:stretch;gap:3px}
+.rl li.lg .lh{display:flex;align-items:center;gap:8px;font-weight:700}
+.rl li.lg .ll{font-size:13px;color:var(--mut);padding-left:20px}
+#bpn{position:absolute;left:8px;bottom:62px;z-index:6;height:46px;border-radius:23px;padding:0 14px;border:1px solid rgba(255,255,255,.25);background:rgba(10,30,50,.78);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.pf{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.pf input{margin:0}
+.mc .rl li.mem{flex-wrap:wrap}
+.mc .rl li.mem .nm{flex:1 1 40%}
+.mc .rl li.mem input{flex:1 1 40%;width:auto;min-width:0;font-size:14px;padding:6px 8px;border-radius:8px}
+.ib{flex:none;width:34px;height:34px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font-size:15px;cursor:pointer;padding:0}
+.ib[aria-pressed="true"]{background:#f5b700;border-color:#f5b700}
+.mb button.tg[aria-pressed="true"]{background:#f5b700;color:#111;border-color:#f5b700}
+#rdb{position:absolute;left:8px;bottom:116px;z-index:6;height:46px;border-radius:23px;padding:0 14px;border:1px solid rgba(255,255,255,.25);background:rgba(10,30,50,.78);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.rdw{display:flex;align-items:center;gap:14px;margin-top:8px}
+.bq{flex:none;width:84px;height:104px;border-radius:14px;background:var(--bg);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.6))}
+.bq svg{animation:bq 1s ease-in-out infinite}
+@keyframes bq{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.bq svg{animation:none}}
+.rdi{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.rdi b{font-size:18px}
+.rdi .rg{color:var(--mut);font-size:13px}
+.rdi .ev{width:100%;padding:12px;border-radius:10px;border:0;background:#2f9e44;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+#adb{position:absolute;left:8px;bottom:170px;z-index:6;height:46px;border-radius:23px;padding:0 14px;border:1px solid rgba(255,255,255,.25);background:rgba(10,30,50,.78);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+</style>
+<div class="app">
+<h1>🇧🇷 Brasil 3D</h1>
+<p class="sub">Arraste para mover o mapa para qualquer lado. Dois dedos (ou botão direito) giram e aproximam.</p>
+<div id="v"><canvas id="lb" style="position:absolute;inset:0;pointer-events:none;z-index:2"></canvas><div id="ld">Carregando mapa 3D…</div><div class="tp" id="tp" hidden></div><div class="ht" id="ht" hidden></div><button id="rkb">🏆 Ranking</button><button id="bpn" hidden>👑 Painel do bonde</button><button id="rdb" hidden>💸 Renda do bonde</button><button id="adb" hidden>🛠️ Admin</button><div class="sd"><button id="bp" title="Aproximar">＋</button><button id="bm" title="Afastar">−</button><button id="br" title="Reiniciar vista">⌖</button><button id="bf" class="tx">🔴 Favelas</button><button id="bd" class="tx" title="Bonde">🔥 Criar bonde</button><button id="bt2" class="tx" title="Marcar território">🚩 Marcar território</button></div></div>
+
+<div class="md" id="mt" hidden><div class="mc"><b id="mtt"></b><p id="mtp"></p><div class="mb"><button id="mtc">Cancelar</button><button class="pr" id="mtk">Marcar</button></div></div></div>
+<div class="md" id="md" hidden><div class="mc"><b id="bnt">Criar seu bonde</b><p id="bnp">Esse nome aparece no ranking. Dê um nome ao seu bonde para continuar.</p><input id="bn" maxlength="30" placeholder="Nome do bonde" autocomplete="off"><p style="margin:12px 0 0">Cor do bonde</p><div class="sw" id="sw"></div><div class="er" id="be"></div><div class="mb"><button id="bc">Cancelar</button><button class="pr" id="bs">Criar bonde</button></div></div></div>
+<div class="md" id="en" hidden><div class="mc"><b>🇧🇷 Bem-vindo ao Brasil 3D</b><p>Qual é o seu nome? Ele aparece no ranking de maior criminoso.</p><input id="enn" maxlength="20" placeholder="Seu nome" autocomplete="off"><div class="er" id="ene"></div><div class="rkn" id="enu" style="word-break:break-all;user-select:all"></div><div class="mb"><button type="button" id="enc" hidden>Cancelar</button><button type="button" class="pr" id="enk">Entrar</button></div></div></div>
+<div class="md" id="ad" hidden><div class="mc"><b>🛠️ Painel de admin</b><p id="adp"></p><input id="adv" inputmode="numeric" placeholder="Quanto dinheiro?" autocomplete="off"><div class="mb"><button type="button" class="pr" id="ada">Adicionar</button><button type="button" id="ads">Definir total</button></div><div class="mb"><button type="button" class="ak" data-v="1000">+1 mil</button><button type="button" class="ak" data-v="50000">+50 mil</button><button type="button" class="ak" data-v="1000000">+1 mi</button></div><div class="er" id="ade"></div><div class="mb"><button type="button" id="adx">Fechar</button></div></div></div>
+<div class="md" id="rd" hidden><div class="mc"><b>💸 Renda do bonde</b><p>Seu território rende dinheiro extra. Cada nível rende mais por segundo e, de tempos em tempos, a renda dobra.</p><div class="rdw"><div class="bq" id="rdq"><svg viewBox="0 0 60 90" width="60" height="90" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="16" r="10" fill="currentColor"/><path d="M30 28V58M30 36L12 48M30 36L48 48M30 58L16 82M30 58L44 82"/></g></svg></div><div class="rdi"><b id="rdl"></b><span class="rg" id="rdg"></span><button type="button" class="ev" id="rde">⬆️ Evoluir</button></div></div><div class="er" id="rdm"></div><div class="mb"><button class="pr" id="rdx">Fechar</button></div></div></div>
+<div class="md" id="pn" hidden><div class="mc rk"><b>👑 Painel do bonde</b><div class="rkn" id="pnh"></div><div class="tabs"><button type="button" id="pt1" aria-pressed="true">👥 Membros</button><button type="button" id="pt2" aria-pressed="false">⭐ Líderes</button></div>
+<div id="pa1"><div class="pf"><input id="pnn" maxlength="24" placeholder="Nome da pessoa" autocomplete="off"><input id="pnr" maxlength="24" placeholder="Cargo (escreva o que quiser)" list="cargos" autocomplete="off"><datalist id="cargos"><option value="Braço direito"><option value="Gerente"><option value="Tesoureiro"><option value="Recrutador"><option value="Segurança"><option value="Membro"></datalist></div><div class="mb"><button type="button" class="tg" id="pnl" aria-pressed="false">⭐ Líder</button><button type="button" class="pr" id="pna">Adicionar</button></div><div class="er" id="pne"></div><ul class="rl" id="pl1"></ul></div>
+<div id="pa2" hidden><ul class="rl" id="pl2"></ul></div>
+<div class="mb"><button class="pr" id="pnx">Fechar</button></div></div></div>
+<div class="md" id="rk" hidden><div class="mc rk"><b>🏆 Ranking</b><div class="rkn" id="rkn"></div><div class="tabs"><button type="button" id="tb1" aria-pressed="true">🚩 Territórios</button><button type="button" id="tb2" aria-pressed="false">💰 Dinheiro</button><button type="button" id="tb3" aria-pressed="false">👑 Líderes</button><button type="button" id="tb4" aria-pressed="false">🕴️ Criminoso</button></div><ol class="rl" id="rk1"></ol><ol class="rl" id="rk2" hidden></ol><ol class="rl" id="rk3" hidden></ol><div class="rkn" id="rkc" hidden></div><ol class="rl" id="rk4" hidden></ol><div class="mb"><button class="pr" id="rkx">Fechar</button></div></div></div>
+<div class="info"><b id="n">Escolha um estado</b><span id="c">26 estados + Distrito Federal</span></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ============ CONFIGURAÇÃO (preencha) ============ */
+// Cole aqui o firebaseConfig do seu projeto (Firebase Console > Configurações do projeto > Seus apps > Web).
+var FIREBASE_CONFIG={
+  apiKey: "AIzaSyA20m64XbXZbhj5Yh8yNx8047eJWizw_Ac",
+  authDomain: "bonde-60881.firebaseapp.com",
+  projectId: "bonde-60881",
+  storageBucket: "bonde-60881.firebasestorage.app",
+  messagingSenderId: "320941910631",
+  appId: "1:320941910631:web:72cb2a887b7f35200942c2",
+  measurementId: "G-E07553TH6Y"
+};
+// Quem pode abrir o painel de admin. Cole seu ID aqui (aparece ao tocar no ✏️ do Painel do bonde).
+var ADMIN_UIDS=[];
+/* ================================================= */
+(function(){
+ var ok=typeof firebase!=="undefined"&&FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.apiKey.indexOf("COLE")<0,ready=null;
+ if(ok){try{firebase.initializeApp(FIREBASE_CONFIG);
+  ready=firebase.auth().signInAnonymously().then(function(c){window.MYUID=c.user.uid;return c.user.uid}).catch(function(){return null})}catch(e){ok=false}}
+ // mesma interface que a página usava no Claude, agora ligada ao Firebase
+ window.claude={use:function(n){
+  if(!ok)return Promise.resolve(null);
+  if(n==="user")return ready.then(function(id){return id?{id:function(){return Promise.resolve(id)},isOwner:function(){return Promise.resolve(ADMIN_UIDS.indexOf(id)>=0)}}:null});
+  if(n==="db")return ready.then(function(id){return id?firebase.firestore():null});
+  return Promise.resolve(null)}};
+})();
+</script>
+<script>
+var X=function(o){return (o+74)*13-260},Y=function(a){return (6-a)*13-260};
+var D=[
+["AC","Acre","Rio Branco",-67.8,-9.97,"N","-73.2,-7.3 -70.0,-7.1 -67.7,-8.0 -66.6,-9.4 -66.8,-9.8 -68.6,-11.0 -70.6,-11.0 -72.9,-9.5 -73.6,-9.0 -73.6,-7.9"],
+["AM","Amazonas","Manaus",-60.02,-3.12,"N","-73.2,-7.3 -73.8,-6.0 -72.8,-4.6 -70.0,-4.2 -69.9,-1.0 -70.0,0.5 -69.2,1.0 -67.3,1.8 -66.9,1.2 -65.5,0.9 -64.0,1.9 -63.3,0.8 -62.0,-0.5 -61.0,-1.0 -60.0,-0.2 -59.0,1.2 -56.5,-1.5 -56.8,-4.0 -57.8,-7.3 -60.0,-8.5 -60.4,-9.4 -63.0,-8.6 -66.6,-9.4 -67.7,-8.0 -70.0,-7.1"],
+["RO","Rondônia","Porto Velho",-63.9,-8.76,"N","-66.6,-9.4 -63.0,-8.6 -60.4,-9.4 -60.3,-11.0 -60.4,-13.7 -61.8,-13.5 -63.0,-12.6 -64.9,-11.2 -65.3,-10.4 -66.8,-9.8"],
+["RR","Roraima","Boa Vista",-60.67,2.82,"N","-60.7,5.25 -60.0,4.6 -59.8,4.0 -60.1,3.0 -59.6,2.0 -59.0,1.2 -60.0,-0.2 -61.0,-1.0 -62.0,-0.5 -63.3,0.8 -64.0,1.9 -64.5,3.6 -64.0,4.2 -62.8,4.2 -61.0,4.6"],
+["PA","Pará","Belém",-48.5,-1.45,"N","-59.0,1.2 -57.3,1.9 -56.5,2.0 -54.6,2.3 -54.0,1.2 -52.8,0.3 -52.4,-0.5 -51.3,-0.3 -50.6,0.0 -49.8,-0.2 -48.5,-0.8 -47.4,-0.6 -46.5,-1.0 -46.1,-1.1 -46.5,-3.2 -48.4,-5.5 -48.2,-7.5 -49.5,-9.0 -50.4,-9.4 -54.0,-9.4 -56.5,-8.3 -57.8,-7.3 -56.8,-4.0 -56.5,-1.5"],
+["AP","Amapá","Macapá",-51.07,0.03,"N","-54.6,2.3 -52.9,2.3 -51.7,4.2 -51.0,3.0 -50.2,1.2 -50.6,0.0 -51.3,-0.3 -52.4,-0.5 -52.8,0.3 -54.0,1.2"],
+["TO","Tocantins","Palmas",-48.33,-10.2,"N","-48.4,-5.5 -47.4,-6.0 -46.4,-8.0 -45.7,-10.1 -45.9,-11.0 -46.2,-12.5 -47.3,-13.0 -48.8,-13.1 -50.5,-13.0 -50.3,-11.5 -50.4,-10.0 -50.4,-9.4 -49.5,-9.0 -48.2,-7.5"],
+["MA","Maranhão","São Luís",-44.3,-2.53,"NE","-46.1,-1.1 -45.8,-1.3 -44.3,-2.5 -43.0,-2.4 -42.3,-2.8 -41.8,-2.8 -42.9,-4.8 -43.5,-6.5 -44.5,-8.0 -45.8,-9.2 -45.7,-10.1 -46.4,-8.0 -47.4,-6.0 -48.4,-5.5 -46.5,-3.2"],
+["PI","Piauí","Teresina",-42.8,-5.09,"NE","-41.8,-2.8 -41.3,-2.9 -41.0,-3.0 -41.3,-4.5 -40.9,-6.0 -40.8,-7.2 -41.4,-8.2 -41.5,-9.4 -42.8,-9.8 -44.0,-10.8 -45.7,-10.1 -45.8,-9.2 -44.5,-8.0 -43.5,-6.5 -42.9,-4.8"],
+["CE","Ceará","Fortaleza",-38.52,-3.73,"NE","-41.0,-3.0 -40.2,-2.9 -38.5,-3.7 -37.3,-4.7 -37.9,-5.5 -38.4,-6.5 -38.5,-7.1 -39.2,-7.4 -40.8,-7.2 -40.9,-6.0 -41.3,-4.5"],
+["RN","Rio Grande do Norte","Natal",-35.2,-5.8,"NE","-37.3,-4.7 -36.0,-5.1 -35.2,-5.4 -35.2,-6.0 -35.0,-6.5 -36.3,-6.4 -38.4,-6.5 -37.9,-5.5"],
+["PB","Paraíba","João Pessoa",-34.86,-7.12,"NE","-35.0,-6.5 -34.8,-7.1 -34.9,-7.6 -36.0,-7.5 -37.3,-7.4 -38.5,-7.1 -38.4,-6.5 -36.3,-6.4"],
+["PE","Pernambuco","Recife",-34.88,-8.05,"NE","-34.9,-7.6 -34.9,-8.2 -35.3,-9.2 -36.4,-9.1 -38.0,-9.4 -39.6,-9.0 -40.5,-9.2 -41.5,-9.4 -41.4,-8.2 -40.8,-7.2 -39.2,-7.4 -38.5,-7.1 -37.3,-7.4 -36.0,-7.5"],
+["AL","Alagoas","Maceió",-35.7,-9.67,"NE","-35.3,-9.2 -35.7,-9.7 -36.4,-10.5 -37.2,-10.0 -38.0,-9.4 -36.4,-9.1"],
+["SE","Sergipe","Aracaju",-37.07,-10.9,"NE","-36.4,-10.5 -37.0,-11.0 -37.4,-11.5 -38.0,-10.4 -38.0,-9.4 -37.2,-10.0"],
+["BA","Bahia","Salvador",-38.5,-12.97,"NE","-37.4,-11.5 -38.5,-13.0 -38.9,-15.0 -39.0,-16.4 -39.2,-17.8 -39.7,-18.3 -40.9,-17.9 -41.8,-16.2 -43.0,-15.2 -44.2,-14.5 -46.0,-14.4 -46.2,-12.5 -45.9,-11.0 -45.7,-10.1 -44.0,-10.8 -42.8,-9.8 -41.5,-9.4 -40.5,-9.2 -39.6,-9.0 -38.0,-9.4 -38.0,-10.4"],
+["MT","Mato Grosso","Cuiabá",-56.1,-15.6,"CO","-57.8,-7.3 -60.0,-8.5 -60.4,-9.4 -60.3,-11.0 -60.4,-13.7 -60.0,-15.0 -60.2,-16.3 -58.4,-16.3 -58.2,-17.9 -57.6,-17.6 -55.8,-17.9 -54.3,-17.6 -53.1,-17.9 -52.6,-16.5 -51.5,-15.2 -51.2,-14.0 -50.5,-13.0 -50.3,-11.5 -50.4,-10.0 -50.4,-9.4 -54.0,-9.4 -56.5,-8.3"],
+["MS","Mato Grosso do Sul","Campo Grande",-54.6,-20.45,"CO","-58.2,-17.9 -57.6,-17.6 -55.8,-17.9 -54.3,-17.6 -53.1,-17.9 -52.4,-18.8 -51.1,-19.6 -50.5,-20.0 -51.2,-20.8 -52.3,-21.8 -53.1,-22.6 -53.8,-23.3 -54.3,-24.05 -55.4,-23.3 -55.7,-22.4 -57.2,-22.2 -57.9,-21.8 -57.9,-20.0 -57.7,-19.0"],
+["GO","Goiás","Goiânia",-49.25,-16.68,"CO","-50.5,-13.0 -48.8,-13.1 -47.3,-13.0 -46.2,-12.5 -46.0,-14.4 -46.4,-16.5 -47.5,-17.5 -48.8,-18.4 -50.0,-18.7 -51.1,-19.6 -52.4,-18.8 -53.1,-17.9 -52.6,-16.5 -51.5,-15.2 -51.2,-14.0"],
+["DF","Distrito Federal","Brasília",-47.9,-15.78,"CO","-48.3,-15.5 -47.3,-15.5 -47.3,-16.05 -48.3,-16.05"],
+["MG","Minas Gerais","Belo Horizonte",-43.94,-19.92,"SE","-46.0,-14.4 -44.2,-14.5 -43.0,-15.2 -41.8,-16.2 -40.9,-17.9 -41.0,-19.0 -41.5,-19.8 -41.8,-20.8 -42.2,-21.5 -43.5,-22.2 -44.7,-22.3 -45.5,-22.5 -46.2,-22.1 -46.4,-21.2 -47.2,-20.6 -48.2,-20.1 -50.5,-20.0 -51.1,-19.6 -50.0,-18.7 -48.8,-18.4 -47.5,-17.5 -46.4,-16.5"],
+["ES","Espírito Santo","Vitória",-40.3,-20.3,"SE","-39.7,-18.3 -40.3,-20.3 -41.0,-21.0 -41.8,-20.8 -41.5,-19.8 -41.0,-19.0 -40.9,-17.9"],
+["RJ","Rio de Janeiro","Rio de Janeiro",-43.2,-22.9,"SE","-41.0,-21.0 -42.0,-22.9 -43.2,-23.0 -44.7,-23.35 -44.7,-22.3 -43.5,-22.2 -42.2,-21.5 -41.8,-20.8"],
+["SP","São Paulo","São Paulo",-46.63,-23.55,"SE","-44.7,-23.35 -46.3,-24.0 -47.9,-25.0 -48.0,-25.3 -48.6,-24.3 -50.5,-24.0 -52.0,-22.9 -53.1,-22.6 -52.3,-21.8 -51.2,-20.8 -50.5,-20.0 -48.2,-20.1 -47.2,-20.6 -46.4,-21.2 -46.2,-22.1 -45.5,-22.5 -44.7,-22.3"],
+["PR","Paraná","Curitiba",-49.27,-25.43,"S","-48.0,-25.3 -48.5,-25.5 -48.6,-26.2 -49.5,-26.2 -50.5,-26.2 -51.5,-26.2 -52.5,-26.4 -53.65,-26.3 -53.9,-25.7 -54.6,-25.6 -54.3,-24.05 -53.8,-23.3 -53.1,-22.6 -52.0,-22.9 -50.5,-24.0 -48.6,-24.3"],
+["SC","Santa Catarina","Florianópolis",-48.55,-27.6,"S","-48.6,-26.2 -48.5,-27.6 -48.8,-28.5 -49.7,-29.35 -50.4,-28.6 -51.5,-28.3 -52.5,-27.5 -53.8,-27.1 -53.65,-26.3 -52.5,-26.4 -51.5,-26.2 -50.5,-26.2 -49.5,-26.2"],
+["RS","Rio Grande do Sul","Porto Alegre",-51.2,-30.03,"S","-49.7,-29.35 -50.2,-30.5 -51.2,-31.5 -52.2,-32.3 -53.4,-33.75 -53.4,-32.6 -54.5,-31.5 -55.5,-30.9 -56.0,-30.2 -57.6,-30.2 -57.0,-29.7 -56.5,-29.1 -56.0,-28.6 -55.0,-27.8 -54.0,-27.2 -53.8,-27.1 -52.5,-27.5 -51.5,-28.3 -50.4,-28.6"]
+];
+var COL={AC:[135,45,17],AM:[135,48,14],RO:[130,42,19],RR:[132,42,17],PA:[133,46,16],AP:[135,45,17],TO:[85,32,30],MA:[105,32,26],PI:[55,32,38],CE:[48,35,42],RN:[45,34,44],PB:[45,32,42],PE:[52,32,38],AL:[85,30,33],SE:[85,30,33],BA:[60,32,36],MT:[108,36,24],MS:[92,34,30],GO:[80,30,33],DF:[80,30,33],MG:[95,30,30],ES:[118,34,26],RJ:[120,34,25],SP:[100,32,30],PR:[100,36,30],SC:[108,38,28],RS:[82,36,38]};
+var C=[["Santarém",-54.7,-2.44,"PA"],["Marabá",-49.1,-5.37,"PA"],["Imperatriz",-47.5,-5.52,"MA"],["Petrolina",-40.5,-9.39,"PE"],["Caruaru",-36.0,-8.28,"PE"],["Juazeiro do Norte",-39.3,-7.21,"CE"],["Feira de Santana",-38.97,-12.27,"BA"],["Ilhéus",-39.05,-14.79,"BA"],["Vitória da Conquista",-40.84,-14.86,"BA"],["Uberlândia",-48.28,-18.92,"MG"],["Montes Claros",-43.86,-16.73,"MG"],["Ribeirão Preto",-47.81,-21.18,"SP"],["Campinas",-47.06,-22.91,"SP"],["Santos",-46.33,-23.96,"SP"],["Londrina",-51.16,-23.31,"PR"],["Foz do Iguaçu",-54.59,-25.53,"PR"],["Joinville",-48.85,-26.3,"SC"],["Caxias do Sul",-51.18,-29.17,"RS"],["Pelotas",-52.34,-31.77,"RS"],["Dourados",-54.81,-22.22,"MS"],["Rondonópolis",-54.64,-16.47,"MT"],["Sinop",-55.5,-11.86,"MT"],["Cruzeiro do Sul",-72.67,-7.63,"AC"],["Ji-Paraná",-61.95,-10.88,"RO"],["Anápolis",-48.95,-16.33,"GO"],["Parnaíba",-41.78,-2.9,"PI"],["Mossoró",-37.34,-5.19,"RN"],["Campos dos Goytacazes",-41.32,-21.75,"RJ"]];
+var R=[[3.2,"-72.8,-4.5 -70,-4.2 -67,-3.3 -64,-3.5 -60,-3.1 -57,-2.4 -55,-2.3 -52.5,-1.9 -51,-1.2 -50,-0.4"],[1.5,"-65.3,-10.4 -63.9,-8.8 -62.7,-6.6 -60.5,-4.4 -59.2,-3.4"],[1.5,"-47.6,-13 -48.3,-10.2 -48.4,-7.5 -49.1,-5.0 -49.2,-3.5 -49.0,-1.8"],[1.3,"-52.5,-12 -52.4,-8 -52.0,-5 -52.0,-3.2 -51.8,-1.7"],[1.3,"-57.5,-12 -56.3,-9.5 -55.5,-5 -55.0,-3"],[1.6,"-46.5,-20.2 -45.0,-19.5 -44.9,-17.5 -44.0,-15.5 -43.4,-13.5 -42.5,-10.8 -41.0,-9.6 -39.0,-9.2 -38.2,-9.4 -37.5,-10.0 -36.4,-10.5"],[1.3,"-51,-20 -53,-22.6 -54.3,-24.05"],[1.0,"-57.7,-17.9 -57.7,-19 -57.9,-22"],[1.2,"-67,-3.3 -66.5,-1 -67.5,1"],[1.2,"-60.6,2.8 -60.4,0.6 -61.2,-1.0"],[1.0,"-52.8,-12 -53,-15 -54.5,-18"]];
+var land="-74,9 -60,8.5 -57,6.5 -54,5.9 -51.8,4.5 -53,1 -50,-8 -45,-15 -48,-22 -52,-29 -53.3,-33.6 -54,-34.9 -57,-34.9 -58.4,-34.3 -62,-39 -74,-39";
+
+function H(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return ((h>>>0)%10000)/10000}
+function sub(a,b,d,amp,seed){if(d<=0)return[];var l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,r=(H(seed)-.5)*2*amp*l,m=[(a[0]+b[0])/2-(b[1]-a[1])/l*r,(a[1]+b[1])/2+(b[0]-a[0])/l*r];return sub(a,m,d-1,amp*.6,seed+"L").concat([m],sub(m,b,d-1,amp*.6,seed+"R"))}
+function edge(a,b){var ka=a.join(),kb=b.join(),sw=ka>kb,p=sw?sub(b,a,4,.16,kb+"|"+ka):sub(a,b,4,.16,ka+"|"+kb);return sw?p.reverse():p}
+function ring(pts){var o=[];for(var i=0;i<pts.length;i++){o.push(pts[i]);o=o.concat(edge(pts[i],pts[(i+1)%pts.length]))}return o}
+function PTS(str){return str.split(" ").map(function(p){var a=p.split(",");return [X(+a[0]),Y(+a[1])]})}
+function inside(p,r){var c=false;for(var i=0,j=r.length-1;i<r.length;j=i++){if((r[i][1]>p[1])!=(r[j][1]>p[1])&&p[0]<(r[j][0]-r[i][0])*(p[1]-r[i][1])/(r[j][1]-r[i][1])+r[i][0])c=!c}return c}
+function init(){
+if(typeof THREE==="undefined"||!THREE.OrbitControls){document.getElementById("ld").textContent="Não foi possível carregar o 3D neste navegador.";return}
+var box=document.getElementById("v"),W=box.clientWidth,Hh=box.clientHeight;
+var ren=new THREE.WebGLRenderer({antialias:true,alpha:true});
+ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));ren.setSize(W,Hh);
+ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+box.appendChild(ren.domElement);
+var sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,W/Hh,.5,2000);
+var HOME=new THREE.Vector3(0,330,300);cam.position.copy(HOME);
+var ct=new THREE.OrbitControls(cam,ren.domElement);ct.enableDamping=true;ct.dampingFactor=.08;ct.maxPolarAngle=1.35;ct.minDistance=3;ct.maxDistance=760;ct.screenSpacePanning=false;ct.panSpeed=1.3;ct.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE};ct.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE};
+sc.add(new THREE.HemisphereLight(0xcfe6ff,0x3b4a2a,.85));
+var sun=new THREE.DirectionalLight(0xfff2d8,1.05);sun.position.set(-220,320,160);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);var sh=sun.shadow.camera;sh.left=-300;sh.right=300;sh.top=300;sh.bottom=-300;sh.near=50;sh.far=900;sc.add(sun);
+// mar
+var cv=document.createElement("canvas");cv.width=cv.height=256;var g=cv.getContext("2d"),gr=g.createRadialGradient(128,110,10,128,128,190);
+gr.addColorStop(0,"#2a8fb8");gr.addColorStop(.6,"#0f5f8c");gr.addColorStop(1,"#062a4a");g.fillStyle=gr;g.fillRect(0,0,256,256);
+for(var k=0;k<260;k++){g.fillStyle="rgba(255,255,255,"+Math.random()*.05+")";g.fillRect(Math.random()*256,Math.random()*256,Math.random()*30+4,1.2)}
+var sea=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(cv),roughness:.35,metalness:.15}));
+sea.rotation.x=-Math.PI/2;sea.position.y=.4;sea.receiveShadow=true;sc.add(sea);
+// textura de terreno
+var tc=document.createElement("canvas");tc.width=tc.height=256;var t=tc.getContext("2d");t.fillStyle="#bdbdbd";t.fillRect(0,0,256,256);
+for(k=0;k<1400;k++){var v=Math.floor(120+Math.random()*135);t.fillStyle="rgba("+v+","+v+","+v+",.35)";t.beginPath();t.arc(Math.random()*256,Math.random()*256,Math.random()*9+1,0,6.3);t.fill()}
+var tex=new THREE.CanvasTexture(tc);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(.02,.02);
+function mk(r,dp){var sp=new THREE.Shape(r.map(function(p){return new THREE.Vector2(p[0],-p[1])}));var ge=new THREE.ExtrudeGeometry(sp,{depth:dp,bevelEnabled:false,curveSegments:1});ge.rotateX(-Math.PI/2);return ge}
+// vizinhos
+var nb=mk(ring(PTS(land)).filter(function(p,i){return true}),1.9);
+var nm=new THREE.Mesh(nb,new THREE.MeshStandardMaterial({color:0x6b6a48,map:tex,roughness:1}));nm.receiveShadow=true;sc.add(nm);
+var meshes=[],cent=[],objs=[],raws=[],TC=[];
+var trees=[];
+D.forEach(function(d,i){
+  var P=GEO&&GEO.uf[d[0]],raw=P?P.reduce(function(a,p){return p[0].length>a.length?p[0]:a},[]):PTS(d[6]),dp=3.2,c=COL[d[0]];
+  var shp=P?P.map(function(p){var v=function(q){return new THREE.Vector2(q[0],-q[1])},sp=new THREE.Shape(p[0].map(v));p.slice(1).forEach(function(h){sp.holes.push(new THREE.Path(h.map(v)))});return sp}):null;
+  var ge;if(shp){ge=new THREE.ExtrudeGeometry(shp,{depth:dp,bevelEnabled:false,curveSegments:1});ge.rotateX(-Math.PI/2)}else ge=mk(ring(raw),dp);
+  var m=new THREE.Mesh(ge,new THREE.MeshStandardMaterial({color:new THREE.Color("hsl("+c[0]+","+Math.min(100,c[1]+18)+"%,"+Math.min(60,c[2]+10)+"%)"),map:tex,roughness:.95}));
+  m.castShadow=true;m.receiveShadow=true;m.userData={i:i};sc.add(m);meshes.push(m);objs.push(m);
+  var cx=0,cz=0;raw.forEach(function(p){cx+=p[0];cz+=p[1]});cx/=raw.length;cz/=raw.length;cent.push([cx,cz,dp]);raws.push(raw);
+  // árvores
+  var xs=raw.map(function(p){return p[0]}),zs=raw.map(function(p){return p[1]});
+  var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),z0=Math.min.apply(0,zs),z1=Math.max.apply(0,zs);
+  var area=(x1-x0)*(z1-z0),dens=c[2]<20?.075:c[2]<30?.03:.012,nT=Math.min(380,Math.floor(area*dens)),tries=0;
+  if(d[0]==="DF")nT=0;
+  while(nT>0&&tries<nT*8){tries++;var q=[x0+Math.random()*(x1-x0),z0+Math.random()*(z1-z0)];if(inside(q,raw)){trees.push([q[0],dp,q[1],c[2]]);nT--}}
+});
+var tg=new THREE.ConeGeometry(.35,1.1,5);tg.translate(0,.55,0);
+var tm=new THREE.InstancedMesh(tg,new THREE.MeshStandardMaterial({roughness:1}),trees.length);tm.castShadow=true;
+var dm=new THREE.Object3D(),cl=new THREE.Color();
+trees.forEach(function(q,k){dm.position.set(q[0],q[1],q[2]);var s=.7+Math.random()*.9;dm.scale.set(s,s*(.8+Math.random()*.6),s);dm.updateMatrix();tm.setMatrixAt(k,dm.matrix);cl.setHSL((q[3]<20?.36:.24)+Math.random()*.05,.5,.14+Math.random()*.1);tm.setColorAt(k,cl)});
+sc.add(tm);
+// rios
+
+// casas
+var WC=[0xf3e9d2,0xe9d4a8,0xd9e4ec,0xf2c9b0,0xffffff,0xe8e0c8],RC=[0xb33a2b,0x8a4a2f,0xa8483a,0x7a3b2a];
+var bx=new THREE.BoxGeometry(1,1,1),cn=new THREE.ConeGeometry(1,1,4);cn.rotateY(Math.PI/4);
+function M(c,e){return new THREE.MeshStandardMaterial({color:c,roughness:.8,emissive:e||0})}
+function house(w,rf,s){var g=new THREE.Group(),b=new THREE.Mesh(bx,M(w));b.scale.set(4,3,4);b.position.y=1.5;g.add(b);
+  var r=new THREE.Mesh(cn,M(rf));r.scale.set(3.6,2.4,3.6);r.position.y=4.2;g.add(r);
+  var dr=new THREE.Mesh(bx,M(0x5a3a22));dr.scale.set(.9,1.7,.2);dr.position.set(0,.85,2.02);g.add(dr);
+  [-1.2,1.2].forEach(function(x){var wn=new THREE.Mesh(bx,M(0x2b4a66,0x112233));wn.scale.set(.8,.8,.2);wn.position.set(x,1.9,2.02);g.add(wn)});
+  g.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.scale.setScalar(s);return g}
+function tower(h){var m=new THREE.Mesh(bx,M(0x9fb4c4,0x1c2b38));m.scale.set(2.6,h,2.6);m.position.y=h/2;m.castShadow=true;return m}
+function place(x,y,z,info,cap){var g=new THREE.Group();g.position.set(x,y,z);g.userData=info;
+  var n=cap?5:2,off=[[0,0],[5,3],[-5,2.5],[2,-5.5],[-3.5,-5]];
+  for(var k=0;k<n;k++){var h=house(WC[(k+info.k)%WC.length],RC[(k*3+info.k)%RC.length],cap&&k===0?1.25:.9);h.position.set(off[k][0],0,off[k][1]);h.rotation.y=(k*1.3+info.k)%6.28;g.add(h)}
+  if(cap){var t1=tower(11);t1.position.x=-2;t1.position.z=-1;g.add(t1);var t2=tower(8);t2.position.x=3;t2.position.z=-3;g.add(t2)}
+  g.scale.setScalar(.3);sc.add(g);objs.push(g);return g}
+
+// rótulos
+D.forEach(function(d,i){var c=document.createElement("canvas");c.width=128;c.height=64;var x=c.getContext("2d");x.font="bold 40px system-ui";x.textAlign="center";x.lineWidth=7;x.strokeStyle="#000";x.strokeText(d[0],64,44);x.fillStyle="#fff";x.fillText(d[0],64,44);
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(20,10,1);
+  var ox=0,oz=0;if(d[0]==="DF"){ox=-12;oz=14}if("RNPBPEALSE".indexOf(d[0])>=0&&d[0].length==2&&["RN","PB","PE","AL","SE"].indexOf(d[0])>=0){ox=-8;oz=-6}
+  sp.position.set(cent[i][0]+ox,cent[i][2]+13,cent[i][1]+oz);sp.renderOrder=9;sc.add(sp)});
+// seleção
+var cur=-1,tgt=null,claimed=-1,siglas=sc.children.filter(function(o){return o.isSprite});
+// divisas
+function lines(polys,y,op){var v=[],seen={};polys.forEach(function(p){p.forEach(function(r){for(var i=1;i<r.length;i++){var a=r[i-1],b=r[i],A=a.join(),B=b.join(),k=A<B?A+B:B+A;if(!seen[k]){seen[k]=1;v.push(a[0],y,a[1],b[0],y,b[1])}}})});
+  var g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(v,3));var l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:op,depthWrite:false}));sc.add(l);return l}
+var MU=GEO?GEO.mu:[],sel=null,last="";
+if(GEO){lines([].concat.apply([],MU.map(function(m){return m.p})),3.27,.22);lines([].concat.apply([],Object.keys(GEO.uf).map(function(k){return GEO.uf[k]})),3.32,.6);
+  var pv=[];MU.forEach(function(m){pv.push(m.x,3.4,m.z)});var pg=new THREE.BufferGeometry();pg.setAttribute("position",new THREE.Float32BufferAttribute(pv,3));
+  sc.add(new THREE.Points(pg,new THREE.PointsMaterial({color:0xfff3c4,size:1.6,sizeAttenuation:false,transparent:true,opacity:.7})));}
+if(!GEO)lines(D.map(function(d){var r=ring(PTS(d[6]));r.push(r[0]);return [r]}),3.32,.85);
+var FV=[["Jorge Teixeira","Manaus-AM",-59.93,-3.03],["Vila da Barca","Belém-PA",-48.49,-1.43],["Jurunas","Belém-PA",-48.50,-1.47],["Guamá","Belém-PA",-48.465,-1.468],["Terra Firme","Belém-PA",-48.448,-1.455],["Coque","Recife-PE",-34.898,-8.073],["Subúrbio Ferroviário","Salvador-BA",-38.475,-12.89],["Paranoá","DF",-47.78,-15.775],["Estrutural","DF",-47.997,-15.783],["Vila Planalto","DF",-47.848,-15.793],["Paraisópolis","São Paulo-SP",-46.725,-23.617],["Heliópolis","São Paulo-SP",-46.595,-23.612],["Morro Doce","São Paulo-SP",-46.78,-23.43],["Rocinha","Rio-RJ",-43.248,-22.988],["Complexo do Alemão","Rio-RJ",-43.275,-22.86],["Maré","Rio-RJ",-43.243,-22.858],["Cajuru","Curitiba-PR",-49.21,-25.45],["Bairro Alto","Curitiba-PR",-49.20,-25.41],["Monte Serrat","Florianópolis-SC",-48.560,-27.593],["Morro da Caixa","Florianópolis-SC",-48.552,-27.588],["Chico Mendes","Florianópolis-SC",-48.605,-27.609],["Morro do Mocotó","Florianópolis-SC",-48.538,-27.589],["Frei Damião","São José-SC",-48.619,-27.602],["Serraria","São José-SC",-48.635,-27.596],["Pedregal","São José-SC",-48.612,-27.618],["Frei Damião","Palhoça-SC",-48.662,-27.658],["Ponte do Imaruim","Palhoça-SC",-48.672,-27.624],["Jardim Edilene","Joinville-SC",-48.865,-26.265],["Nova Esperança","Joinville-SC",-48.820,-26.260],["Rua Araranguá","Blumenau-SC",-49.083,-26.919],["Coripós","Blumenau-SC",-49.072,-26.887],["Imaruí","Itajaí-SC",-48.690,-26.912],["Nossa Senhora das Graças","Itajaí-SC",-48.665,-26.925],["Bom Pastor","Chapecó-SC",-52.605,-27.095],["Vila Esperança","Chapecó-SC",-52.630,-27.120],["Cidade de Deus","Manaus-AM",-59.980,-3.025],["São Lucas","Manaus-AM",-60.050,-3.075],["Zumbi dos Palmares","Manaus-AM",-59.990,-3.050],["Baixadas da Condor","Belém-PA",-48.478,-1.452],["Coroadinho","São Luís-MA",-44.285,-2.535],["Cidade Olímpica","São Luís-MA",-44.260,-2.575],["Beiru/Tancredo Neves","Salvador-BA",-38.485,-12.935],["Pernambués","Salvador-BA",-38.455,-12.950],["Rio das Pedras","Rio-RJ",-43.350,-22.988],["Jacarezinho","Rio-RJ",-43.257,-22.890],["Vila São Pedro","São Paulo-SP",-46.700,-23.680],["Vila Tigre","Santa Catarina",-53.687,-26.518,"sc0"],["Vila União","Santa Catarina",-53.402,-26.596,"sc1"],["Vila Maria","Santa Catarina",-53.146,-26.664,"sc2"],["Vila Eberata","Santa Catarina",-52.634,-26.661,"sc3"],["Santa Maria","Santa Catarina",-53.738,-26.78,"sc4"],["Vila Boa Vista","Santa Catarina",-52.842,-26.79,"sc5"],["Vila Marlene","Santa Catarina",-52.261,-26.78,"sc6"],["Vila Fabrasca","Santa Catarina",-53.614,-26.904,"sc7"],["Vila Harsta","Santa Catarina",-53.182,-26.988,"sc8"],["Vila São Pedro","Santa Catarina",-52.349,-26.942,"sc9"],["Vila Kennedy","Santa Catarina",-51.848,-26.897,"sc10"],["Vila Sennello","Santa Catarina",-53.164,-27.053,"sc11"],["Vila São Pedro","Santa Catarina",-53.197,-27.169,"sc12"],["Comunidade do Cairro","Santa Catarina",-53.742,-27.25,"sc13"],["Vila Stefanello","Santa Catarina",-52.002,-27.163,"sc14"],["Vila Stefnello","Santa Catarina",-52.78,-27.305,"sc15"],["Vila Cochila","Santa Catarina",-51.885,-27.312,"sc16"],["Vila Cairia","Santa Catarina",-52.342,-27.402,"sc17"],["Vila Progresso","Santa Catarina",-51.954,-27.59,"sc18"],["Vila União","Santa Catarina",-51.603,-27.795,"sc19"],["Vila Cachoeira","Santa Catarina",-51.248,-27.973,"sc20"],["Vila União","Santa Catarina",-51.164,-28.099,"sc21"],["Vila Operária","Santa Catarina",-51.014,-28.212,"sc22"],["Vila Santana","Santa Catarina",-50.872,-28.417,"sc23"],["Vila Sarena","Santa Catarina",-50.828,-28.536,"sc24"],["Vila do Parque","Santa Catarina",-50.828,-28.611,"sc25"],["Vila do Parque","Santa Catarina",-50.762,-28.705,"sc26"],["Vila Palmeiras","Santa Catarina",-50.715,-28.812,"sc27"],["Vila Freitas","Santa Catarina",-51.007,-26.456,"sc28"],["Vila Nova","Santa Catarina",-51.3,-26.518,"sc29"],["Vila Operária","Santa Catarina",-51.124,-26.622,"sc30"],["Vila Independência","Santa Catarina",-51.018,-26.771,"sc31"],["Vila da Paz","Santa Catarina",-51.124,-26.9,"sc32"],["Vila Verde","Santa Catarina",-50.923,-27.069,"sc33"],["Vila Lenzi","Santa Catarina",-51.45,-27.085,"sc34"],["Vila Verde","Santa Catarina",-51.318,-27.24,"sc35"],["Vila Esperança","Santa Catarina",-51.311,-27.477,"sc36"],["Vila Peperi","Santa Catarina",-51.007,-27.658,"sc37"],["Vila Araranguá","Santa Catarina",-50.587,-26.359,"sc38"],["Vila Industrial","Santa Catarina",-49.976,-26.398,"sc39"],["Vila América","Santa Catarina",-50.32,-26.599,"sc40"],["Vila Beira Rio","Santa Catarina",-50.287,-27.202,"sc41"],["Vila Beira Rio","Santa Catarina",-50.685,-27.309,"sc42"],["Vila Reperó","Santa Catarina",-50.411,-27.552,"sc43"],["Vila Beira","Santa Catarina",-49.874,-27.419,"sc44"],["Vila Genésio","Santa Catarina",-49.687,-27.616,"sc45"],["Vila São José","Santa Catarina",-50.397,-27.814,"sc46"],["Vila Damião","Santa Catarina",-49.892,-28.047,"sc47"],["Vila São Sebastião","Santa Catarina",-50.546,-28.148,"sc48"],["Vila Esperança","Santa Catarina",-49.94,-28.219,"sc49"],["Vila Esperança","Santa Catarina",-50.583,-28.29,"sc50"],["Vila da Figueira","Santa Catarina",-50.144,-28.417,"sc51"],["Vila Aparecida","Santa Catarina",-49.651,-28.417,"sc52"],["Vila Conceição","Santa Catarina",-50.057,-28.575,"sc53"],["Vila Caxias","Santa Catarina",-49.914,-28.715,"sc54"],["Vila Caxias","Santa Catarina",-49.775,-28.864,"sc55"],["Vila Renascer","Santa Catarina",-49.399,-28.326,"sc56"],["Vila Moema","Santa Catarina",-49.318,-28.582,"sc57"],["Vila Aririú","Santa Catarina",-49.34,-28.653,"sc58"],["Vila das Palmeiras","Santa Catarina",-49.574,-28.961,"sc59"],["Vila do Rocio","Santa Catarina",-49.581,-29.032,"sc60"],["Vila Esperança","Santa Catarina",-49.632,-29.113,"sc61"],["Vila da Paz","Santa Catarina",-48.857,-26.333,"sc62"],["Vila Itoupava","Santa Catarina",-48.909,-26.385,"sc63"],["Vila Itoupava","Santa Catarina",-48.989,-26.515,"sc64"],["Vila Cubatão","Santa Catarina",-48.865,-26.816,"sc65"],["Mangueira","Rio-RJ",-43.238,-22.906],["Providência","Rio-RJ",-43.188,-22.899],["Cidade de Deus","Rio-RJ",-43.362,-22.946],["Vidigal","Rio-RJ",-43.233,-22.993],["Santa Marta","Rio-RJ",-43.195,-22.947]];
+var red=new THREE.MeshBasicMaterial({color:0xe01010,transparent:true,opacity:.55,depthWrite:false,side:THREE.DoubleSide}),edgeM=new THREE.LineBasicMaterial({color:0xff5050}),rv=[];
+// território: contorno irregular, cortado na metade do caminho até o vizinho
+function terr(f){var cx=X(f[2]),cz=Y(f[3]),P=[];for(var k=0;k<11;k++){var an=k/11*6.283,r=.22+H(f[0]+k)*.2;P.push([cx+Math.cos(an)*r,cz+Math.sin(an)*r])}
+  FV.forEach(function(o){if(o===f)return;var dx=X(o[2])-cx,dz=Y(o[3])-cz,d=Math.hypot(dx,dz);if(d>1)return;
+    var side=function(q){return ((q[0]-cx)*dx+(q[1]-cz)*dz)/d-d*.47},out=[];
+    P.forEach(function(q,i){var n=P[(i+1)%P.length],a=side(q),b=side(n);if(a<=0)out.push(q);if(a*b<0){var t=a/(a-b);out.push([q[0]+(n[0]-q[0])*t,q[1]+(n[1]-q[1])*t])}});P=out});
+  return ring(P)}
+var CL={};FV.forEach(function(f){var c=CL[f[4]||f[1]]||(CL[f[4]||f[1]]={x:0,z:0,n:0});c.x+=X(f[2]);c.z+=Y(f[3]);c.n++});
+Object.keys(CL).forEach(function(k){var c=CL[k];c.x/=c.n;c.z/=c.n;c.g=new THREE.Group();c.g.position.set(c.x,0,c.z);sc.add(c.g)});
+var fm=[],fl=[],FS=1,cfm={};window.FVL=FV;
+red.depthTest=false;edgeM.depthTest=false;edgeM.transparent=true;
+FV.forEach(function(f){var c=CL[f[4]||f[1]],P=terr(f),g=new THREE.ShapeGeometry(new THREE.Shape(P.map(function(q){return new THREE.Vector2(q[0],-q[1])})));g.rotateX(-Math.PI/2);
+  var m=new THREE.Mesh(g,red);m.position.set(-c.x,3.4,-c.z);m.renderOrder=5;c.g.add(m);
+  var ln=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(P.map(function(q){return new THREE.Vector3(q[0],3.43,q[1])})),edgeM);ln.position.set(-c.x,0,-c.z);ln.renderOrder=6;c.g.add(ln);fm.push(m);fl.push(ln);
+});
+var fi=0;document.getElementById("bf").onclick=function(){var f=FV[fi++%FV.length],x=X(f[2]),z=Y(f[3]);tgt=null;ct.target.set(x,3.2,z);cam.position.set(x,6,z+1.8);
+  document.getElementById("n").textContent="🔴 "+f[0];document.getElementById("c").textContent=f[1]+" (território ilustrativo). Toque de novo para a próxima."};
+var lc=document.getElementById("lb"),lx=lc.getContext("2d"),pj=new THREE.Vector3();
+function labels(){var w=box.clientWidth,h=box.clientHeight,key=cam.position.toArray().concat(ct.target.toArray(),w,h).map(function(n){return n.toFixed(1)}).join();
+  if(key===last)return;last=key;var dpr=Math.min(window.devicePixelRatio||1,2);lc.width=w*dpr;lc.height=h*dpr;lc.style.width=w+"px";lc.style.height=h+"px";lx.setTransform(dpr,0,0,dpr,0,0);
+  var dist=cam.position.distanceTo(ct.target);siglas.forEach(function(s){s.visible=dist>150});tm.visible=dist>30;objs.forEach(function(o){if(o.isGroup)o.visible=dist>30});var fs=FS=Math.max(1,Math.min(11,dist/30));Object.keys(CL).forEach(function(k){CL[k].g.scale.set(fs,1,fs)});
+  lx.font="600 11px system-ui";lx.textAlign="center";lx.lineWidth=3;lx.strokeStyle="rgba(0,0,0,.8)";var used=[];
+  FV.forEach(function(f){var c=CL[f[4]||f[1]];pj.set(c.x+(X(f[2])-c.x)*fs,3.45,c.z+(Y(f[3])-c.z)*fs).project(cam);if(pj.z>1||Math.abs(pj.x)>1||Math.abs(pj.y)>1)return;
+    var x=(pj.x+1)*w/2,y=(1-pj.y)*h/2+4,hw=lx.measureText(f[0]).width/2+3;if(used.some(function(u){return Math.abs(u[0]-x)<u[2]+hw&&Math.abs(u[1]-y)<13}))return;used.push([x,y,hw]);
+    lx.strokeText(f[0],x,y);lx.fillStyle="#fff";lx.fillText(f[0],x,y);
+    var cq=cfm[FV.indexOf(f)];if(cq&&cq.nm){var tt="🚩 "+cq.nm;lx.strokeText(tt,x,y+12);lx.fillStyle=cq.col;lx.fillText(tt,x,y+12)}});
+  for(var i=0;i<MU.length&&used.length<140;i++){var m=MU[i];if(!m.cap&&dist>260)continue;pj.set(m.x,3.5,m.z).project(cam);
+    if(pj.z>1||Math.abs(pj.x)>1||Math.abs(pj.y)>1)continue;var x=(pj.x+1)*w/2,y=(1-pj.y)*h/2-5,hw=lx.measureText(m.n).width/2+3;
+    if(used.some(function(u){return Math.abs(u[0]-x)<u[2]+hw&&Math.abs(u[1]-y)<13}))continue;used.push([x,y,hw]);
+    lx.strokeText(m.n,x,y);lx.fillStyle=m.cap?"#ffd966":"#fff";lx.fillText(m.n,x,y)}}
+function cityAt(x,z){var q=[x,z];for(var i=0;i<MU.length;i++){var m=MU[i],b=m.b;if(x<b[0]||x>b[2]||z<b[1]||z>b[3])continue;if(m.p.some(function(p){return inside(q,p[0])}))return m}return null}
+function pick(info){
+  if(cur>=0){meshes[cur].material.emissive.setHex(cur===claimed?0x2a1000:0);}
+  if(info.cap){cur=info.i;meshes[cur].material.emissive.setHex(0x3a3a14);
+    document.getElementById("n").textContent=D[cur][1]+" ("+D[cur][0]+")";document.getElementById("c").textContent="Capital: "+D[cur][2];
+    tgt=new THREE.Vector3(cent[cur][0],0,cent[cur][1])}
+}
+var rc=new THREE.Raycaster(),mp=new THREE.Vector2(),dn=null;
+ren.domElement.addEventListener("pointerdown",function(e){dn=[e.clientX,e.clientY]});
+ren.domElement.addEventListener("pointerup",function(e){if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;
+  var rt=ren.domElement.getBoundingClientRect();mp.set((e.clientX-rt.left)/rt.width*2-1,-(e.clientY-rt.top)/rt.height*2+1);rc.setFromCamera(mp,cam);if(window.markOn&&window.markOn()){var q=nearFav(e.clientX-rt.left,e.clientY-rt.top);if(q>=0)window.markFav(q);else window.toastMsg("Toque em uma favela vermelha para marcar o território");return}
+  var h=rc.intersectObjects(objs,true);if(!h.length)return;var o=h[0].object;while(o&&!o.userData.cap&&o.userData.j===undefined&&o.userData.i===undefined)o=o.parent;
+  if(!o)return;var i=o.userData.i,m=cityAt(h[0].point.x,h[0].point.z);if(m){var k=D.findIndex(function(d){return d[0]===m.uf});if(k>=0)i=k}
+  pick({i:i,cap:1});
+  if(sel){sc.remove(sel);sel.geometry.dispose();sel=null}
+  if(m){sel=lines(m.p,3.45,1);sel.material.color.setHex(0xffd966);document.getElementById("n").textContent=m.n+" ("+m.uf+")";document.getElementById("c").textContent=D[i][1]+(m.cap?", capital do estado":", capital: "+D[i][2])}});
+function nearFav(px,py){var w=box.clientWidth,h=box.clientHeight,best=-1,bd=44;FV.forEach(function(f,k){var c=CL[f[4]||f[1]];pj.set(c.x+(X(f[2])-c.x)*FS,3.45,c.z+(Y(f[3])-c.z)*FS).project(cam);if(pj.z>1)return;var d=Math.hypot((pj.x+1)*w/2-px,(1-pj.y)*h/2-py);if(d<bd){bd=d;best=k}});return best}
+function dz(f){var v=cam.position.clone().sub(ct.target).multiplyScalar(f);cam.position.copy(ct.target).add(v)}
+document.getElementById("bp").onclick=function(){dz(.7)};document.getElementById("bm").onclick=function(){dz(1.4)};
+document.getElementById("br").onclick=function(){cam.position.copy(HOME);ct.target.set(0,0,0);tgt=null};
+window.addEventListener("resize",function(){var w=box.clientWidth,h=box.clientHeight;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()});
+window.G={paint:function(k,col,nm){var m=fm[k],l=fl[k];if(!m)return;if(!m.userData.own){m.userData.own=1;m.material=new THREE.MeshBasicMaterial({transparent:true,opacity:.85,depthWrite:false,depthTest:false,side:THREE.DoubleSide});l.material=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,depthTest:false})}
+ m.material.color.set(col);cfm[k]={col:col,nm:nm||""};last=""},claim:function(i,nm,quiet){var m=meshes[i],dp=cent[i][2],cx=cent[i][0],cz=cent[i][1];claimed=i;m.material.color.lerp(new THREE.Color(0xe8590c),.5);m.material.emissive.setHex(0x2a1000);
+ var fc=document.createElement("canvas");fc.width=256;fc.height=96;var fx=fc.getContext("2d"),t=nm.toUpperCase(),sz=34;fx.fillStyle="#e8590c";fx.fillRect(0,0,256,96);fx.strokeStyle="#fff";fx.lineWidth=6;fx.strokeRect(3,3,250,90);fx.fillStyle="#fff";fx.textAlign="center";
+ do{fx.font="bold "+sz+"px system-ui";sz-=2}while(fx.measureText(t).width>228&&sz>12);fx.fillText(t,128,58);
+ var po=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,24,8),M(0xdddddd));po.position.set(cx,dp+12,cz);po.castShadow=true;sc.add(po);
+ var fl=new THREE.Mesh(new THREE.PlaneGeometry(26,9.75),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(fc),side:THREE.DoubleSide}));fl.position.set(cx+13.3,dp+19,cz);sc.add(fl);
+ if(!quiet)tgt=new THREE.Vector3(cx,0,cz);}};if(window.onReady)window.onReady();
+document.getElementById("ld").style.display="none";
+(function loop(){requestAnimationFrame(loop);
+  if(tgt){var dl=tgt.clone().sub(ct.target).multiplyScalar(.1);ct.target.add(dl);cam.position.add(dl);if(dl.length()<.05)tgt=null}
+  ct.update();var cx0=Math.max(-420,Math.min(420,ct.target.x)),cz0=Math.max(-420,Math.min(420,ct.target.z));if(cx0!==ct.target.x||cz0!==ct.target.z){cam.position.x+=cx0-ct.target.x;cam.position.z+=cz0-ct.target.z;ct.target.x=cx0;ct.target.z=cz0}ren.render(sc,cam);labels()})();
+}
+(function(){var b=document.getElementById("bd"),m=document.getElementById("md"),i=document.getElementById("bn"),e=document.getElementById("be"),sw=document.getElementById("sw"),name="",col="#e8590c",pick="#e8590c",PAL=["#e8590c","#f5b700","#2f9e44","#12b5cb","#1c7ed6","#7048e8","#d6336c","#ffffff"];
+window.BA="";try{name=localStorage.getItem("bonde")||"";col=localStorage.getItem("bondeCor")||col;window.BA=(localStorage.getItem("bondeApelido")||"").slice(0,20)}catch(x){}
+if(!/^#[0-9a-f]{6}$/i.test(col))col="#e8590c";
+window.BONDE_CUSTO=50000;window.ink=function(h){var n=parseInt(h.slice(1),16);return ((.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))/255)>.62?"#111":"#fff"};
+function drawSw(){sw.innerHTML="";PAL.forEach(function(c){var k=document.createElement("button");k.type="button";k.style.background=c;k.setAttribute("aria-label","Cor "+c);k.setAttribute("aria-pressed",String(c===pick));k.onclick=function(){pick=c;drawSw()};sw.appendChild(k)});
+ var ci=document.createElement("input");ci.type="color";ci.id="bk";ci.value=pick;ci.title="Outra cor";ci.setAttribute("aria-label","Outra cor");ci.oninput=function(){pick=ci.value;sw.querySelectorAll("button").forEach(function(k){k.setAttribute("aria-pressed","false")})};sw.appendChild(ci)}
+function r(){window.BN=name;window.BC=col;document.getElementById("bd").textContent=name?"🔥 Editar bonde":"🔥 Criar bonde · R$ 50.000";document.getElementById("bpn").hidden=!name;if(window.upTop)window.upTop()}
+function save(){var v=i.value.trim().split(/ +/).join(" ");if(!v){e.textContent="Você precisa dar um nome ao bonde.";return}if(v.length<2){e.textContent="O nome precisa ter pelo menos 2 letras.";return}
+ var nova=!name;if(nova&&!(window.spend&&window.spend(window.BONDE_CUSTO))){var tem=window.getMoney?window.getMoney():0;e.textContent="Criar um bonde custa R$ 50.000. Você tem R$ "+tem.toLocaleString("pt-BR")+" e ganha cerca de R$ 1 por segundo. Faltam R$ "+Math.max(0,window.BONDE_CUSTO-tem).toLocaleString("pt-BR")+".";return}
+ name=v;col=pick;try{localStorage.setItem("bonde",v);localStorage.setItem("bondeCor",col)}catch(x){}m.hidden=true;r();if(window.onColor)window.onColor();document.getElementById("n").textContent="🔥 "+name;document.getElementById("c").textContent=nova?"Seu bonde foi criado por R$ 50.000!":"Bonde atualizado!"}
+b.onclick=function(){var tem=window.getMoney?window.getMoney():0;document.getElementById("bnt").textContent=name?"Editar seu bonde":"Criar seu bonde";document.getElementById("bnp").textContent=name?"Editar o nome e a cor é grátis.":"Criar um bonde custa R$ 50.000. Você tem R$ "+tem.toLocaleString("pt-BR")+". Dê um nome ao seu bonde para continuar.";document.getElementById("bs").textContent=name?"Salvar":"Criar bonde · R$ 50.000";i.value=name;pick=col;drawSw();e.textContent="";m.hidden=false;setTimeout(function(){i.focus()},50)};
+document.getElementById("bc").onclick=function(){m.hidden=true};document.getElementById("bs").onclick=save;
+i.onkeydown=function(ev){if(ev.key==="Enter")save()};r()})();
+(function(){var mk=false,pend=-1,tm=0,$=function(x){return document.getElementById(x)};
+var uid="local",db=null,online=false,FAV={},BON={},money=0,lastT=Date.now(),LT=0,CD=2*24*3600*1000,gotMoney=false,migrated=false,bonReady=false,wb=false,wbDirty=false;
+try{money=+localStorage.getItem("dinheiro")||0;LT=+localStorage.getItem("terrT")||0}catch(x){}
+var RL=0,RU=false;try{RL=Math.max(0,Math.floor(+localStorage.getItem("rendaN")||0));RU=localStorage.getItem("rendaOn")==="1"}catch(x){}
+var MEM=[],MAXM=40,gotMem=false;try{MEM=clean(JSON.parse(localStorage.getItem("bondeMem")||"[]"))}catch(x){}
+(function(){try{var o=JSON.parse(localStorage.getItem("terr4")||"null");if(!o){var t=JSON.parse(localStorage.getItem("terr3")||"{}");o={};for(var k in t)o[k]=1}for(var k in o)FAV[k]="local"}catch(x){}})();
+function saveLocal(){if(online)return;var o={};for(var k in FAV)if(FAV[k]==="local")o[k]=1;try{localStorage.setItem("terr4",JSON.stringify(o))}catch(x){}}
+function okc(c){return /^#[0-9a-f]{6}$/i.test(c||"")?c:"#e8590c"}
+function bon(u){if(u===uid&&window.BN)return {n:window.BN,c:window.BC,d:Math.floor(money)};return BON[u]}
+function fn(k){return window.FVL&&window.FVL[k]?window.FVL[k][0]:"favela"}
+function mine(){var n=0;for(var k in FAV)if(FAV[k]===uid)n++;return n}
+function applyAll(){if(!window.G)return;for(var k in FAV){var b=bon(FAV[k]);if(b&&b.n)window.G.paint(+k,okc(b.c),b.n)}}
+function left(){return Math.max(0,LT+CD-Date.now())}
+function fmt(ms){var m=Math.ceil(ms/60000),d=Math.floor(m/1440),h=Math.floor(m%1440/60);m=m%60;return d?d+"d "+h+"h":h?h+"h "+m+"min":m+"min"}
+function btn(){var b=$("bt2"),l=left();b.textContent=l?"⏳ Em "+fmt(l):"🚩 Marcar território";b.style.opacity=l?.7:1}
+function toast(s,keep){var h=$("ht");h.textContent=s;h.hidden=false;clearTimeout(tm);if(!keep)tm=setTimeout(function(){if(!mk)h.hidden=true},3500)}
+window.toastMsg=toast;window.markOn=function(){return mk};
+function saveMoney(){try{localStorage.setItem("dinheiro",String(money))}catch(x){}}
+window.getMoney=function(){return Math.floor(money)};
+window.spend=function(n){if(!(money>=n))return false;money-=n;saveMoney();window.upTop();return true};
+window.upTop=function(){var t=$("tp"),n=window.BN?mine():0;rendaUI();t.hidden=false;t.style.background="rgba(14,20,17,.9)";t.style.color="#8df0a6";t.style.fontVariantNumeric="tabular-nums";t.textContent="💰 R$ "+Math.floor(money).toLocaleString("pt-BR")+(n?" · 🚩 "+n:"")};
+function writeBonde(){if(!db||!online||!bonReady||!window.BN)return;if(wb){wbDirty=true;return}wb=true;
+ db.doc("bondes/"+uid).set({n:window.BN,c:okc(window.BC),d:Math.floor(money),m:MEM.slice(0,MAXM),r:RL,a:window.BA||"",at:Date.now()}).catch(function(){}).then(function(){wb=false;if(wbDirty){wbDirty=false;writeBonde()}})}
+// ranking
+function rows(){var cnt={},list=[],us={};for(var k in FAV){var u=FAV[k];cnt[u]=(cnt[u]||0)+1}
+ for(var u in BON)us[u]=1;if(window.BN)us[uid]=1;
+ for(var u in us){var b=bon(u);if(!b||!b.n)continue;list.push({n:String(b.n),c:okc(b.c),t:cnt[u]||0,d:Math.floor(u===uid?money:(+b.d||0)),m:u===uid?MEM:clean(b.m),a:String(u===uid?(window.BA||""):(b.a||"")).slice(0,20),me:u===uid})}return list}
+function fill(ol,arr,val){ol.innerHTML="";if(!arr.length){var e=document.createElement("li");e.textContent="Crie um bonde para entrar no ranking.";ol.appendChild(e);return}
+ arr.forEach(function(r,i){var li=document.createElement("li");if(r.me)li.className="me";var p=document.createElement("span");p.className="pos";p.textContent=i<3?["🥇","🥈","🥉"][i]:(i+1)+"º";
+  var dt=document.createElement("span");dt.className="dot";dt.style.background=r.c;var n=document.createElement("span");n.className="nm";n.textContent=r.n;var v=document.createElement("span");v.className="vl";v.textContent=val(r);
+  li.appendChild(p);li.appendChild(dt);li.appendChild(n);li.appendChild(v);ol.appendChild(li)})}
+function renderRank(){var L=rows(),t=L.slice().sort(function(a,b){return b.t-a.t||b.d-a.d}),d=L.slice().sort(function(a,b){return b.d-a.d||b.t-a.t});
+ fill($("rk1"),t.slice(0,10),function(r){return r.t+" 🚩"});fill($("rk2"),d.slice(0,10),function(r){return "R$ "+r.d.toLocaleString("pt-BR")});
+ fillLeaders(t.slice(0,15));fillCrim(d);$("rkn").textContent=online?(L.length<2?"Só o seu bonde aparece por enquanto. Quem criar um bonde nesta página entra no ranking.":"Ranking compartilhado, atualizado ao vivo."):"Ranking compartilhado indisponível para você. Mostrando só o seu bonde."}
+function refresh(){if(!$("rk").hidden)renderRank()}
+function tab(n){[1,2,3,4].forEach(function(k){$("rk"+k).hidden=n!==k;$("tb"+k).setAttribute("aria-pressed",String(n===k))});$("rkc").hidden=n!==4}
+$("tb1").onclick=function(){tab(1)};$("tb2").onclick=function(){tab(2)};$("tb3").onclick=function(){tab(3)};$("tb4").onclick=function(){tab(4)};
+$("rkb").onclick=function(){renderRank();$("rk").hidden=false};$("rkx").onclick=function(){$("rk").hidden=true};
+// território
+$("bt2").onclick=function(){
+ if(!window.BN){toast("Crie seu bonde primeiro 🔥");$("bd").click();return}
+ if(left()){mk=false;toast("Você só pode marcar território uma vez a cada 2 dias. Falta "+fmt(left())+".");return}
+ mk=!mk;if(mk)toast("Toque em uma favela para marcar ou tomar o território",true);else $("ht").hidden=true};
+window.markFav=function(k){var f=window.FVL[k],o=FAV[k];
+ if(o===uid){toast("Essa favela já é do seu bonde.");return}
+ pend=k;
+ if(o){var b=bon(o);$("mtt").textContent="Tomar "+f[0]+"?";$("mtp").textContent="Hoje ela é do bonde “"+(b&&b.n?b.n:"outro bonde")+"”. Se você confirmar, passa a ser do bonde “"+window.BN+"” e muda para a sua cor.";$("mtk").textContent="Tomar"}
+ else{$("mtt").textContent="Marcar "+f[0]+"?";$("mtp").textContent="Essa favela vai ficar na cor do bonde “"+window.BN+"”.";$("mtk").textContent="Marcar"}
+ $("mt").hidden=false};
+$("mtc").onclick=function(){$("mt").hidden=true};
+$("mtk").onclick=function(){var k=pend,tomou=!!FAV[k]&&FAV[k]!==uid;$("mt").hidden=true;
+ function done(){FAV[k]=uid;saveLocal();LT=Date.now();try{localStorage.setItem("terrT",String(LT))}catch(x){}btn();mk=false;applyAll();window.upTop();writeBonde();refresh();toast("🚩 "+fn(k)+(tomou?" foi tomada pelo bonde ":" agora é do bonde ")+window.BN)}
+ if(online)db.doc("favelas/"+k).set({u:uid,at:Date.now()}).then(done,function(){mk=false;toast("Não foi possível marcar. Confira sua internet e as regras do Firestore.")});else done()};
+window.onColor=function(){applyAll();writeBonde();window.upTop();refresh()};
+window.onReady=function(){applyAll();window.upTop()};
+setInterval(btn,60000);btn();
+setInterval(function(){var now=Date.now();money+=Math.min(60,(now-lastT)/1000)*(1+rendaPS(RL));lastT=now;window.upTop();refresh()},1000);
+setInterval(saveMoney,5000);setInterval(writeBonde,30000);
+function flush(){saveMoney();writeBonde()}
+window.addEventListener("pagehide",flush);document.addEventListener("visibilitychange",function(){if(document.hidden)flush()});
+// painel do dono do bonde
+function clean(a){var o=[];if(!Array.isArray(a))return o;a.forEach(function(x){if(!x||typeof x.n!=="string"||o.length>=MAXM)return;o.push({id:String(x.id||o.length).slice(0,16),n:x.n.slice(0,24),r:(typeof x.r==="string"&&x.r.trim()?x.r:"Membro").slice(0,24),l:x.l?1:0})});return o}
+function memLocal(){try{localStorage.setItem("bondeMem",JSON.stringify(MEM))}catch(x){}}
+function memSave(){memLocal();writeBonde();refresh()}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+var pLead=false;
+function pe(s){$("pne").textContent=s||""}
+function renderLeaders(){var ol=$("pl2");ol.innerHTML="";var ls=MEM.filter(function(m){return m.l}),li=el("li");
+ li.appendChild(el("span","pos","👑"));li.appendChild(el("span","nm",window.BA||"Você"));li.appendChild(el("span","vl","Dono"));ol.appendChild(li);
+ ls.forEach(function(m){var l2=el("li");l2.appendChild(el("span","pos","⭐"));l2.appendChild(el("span","nm",m.n));l2.appendChild(el("span","vl",m.r));ol.appendChild(l2)});
+ if(!ls.length)ol.appendChild(el("li",null,"Nenhum outro líder ainda. Toque na ⭐ de um membro para ele aparecer aqui."));
+ var n=MEM.length,l=ls.length+1;$("pnh").textContent="Bonde “"+(window.BN||"")+"” · "+n+" membro"+(n===1?"":"s")+" · "+l+" líder"+(l===1?"":"es")+" · 🚩 "+mine()}
+function renderPanel(){var ol=$("pl1");ol.innerHTML="";
+ var o=el("li");o.appendChild(el("span","pos","👑"));o.appendChild(el("span","nm",window.BA||"Você"));o.appendChild(el("span","vl","Dono"));var eb=el("button","ib","✏️");eb.type="button";eb.title="Trocar meu nome";eb.onclick=function(){entry(true)};o.appendChild(eb);ol.appendChild(o);
+ MEM.forEach(function(m){var li=el("li","mem");li.appendChild(el("span","nm",m.n));
+  var ri=document.createElement("input");ri.value=m.r;ri.maxLength=24;ri.setAttribute("aria-label","Cargo de "+m.n);
+  ri.onchange=function(){m.r=ri.value.trim().replace(/ +/g," ")||"Membro";ri.value=m.r;memSave();renderLeaders()};
+  var lb=el("button","ib","⭐");lb.type="button";lb.title="Líder";lb.setAttribute("aria-pressed",String(!!m.l));lb.onclick=function(){m.l=m.l?0:1;memSave();renderPanel()};
+  var xb=el("button","ib","✕");xb.type="button";xb.title="Remover";xb.onclick=function(){var k=MEM.indexOf(m);if(k>=0)MEM.splice(k,1);memSave();renderPanel()};
+  li.appendChild(ri);li.appendChild(lb);li.appendChild(xb);ol.appendChild(li)});
+ if(!MEM.length)ol.appendChild(el("li",null,"Ninguém no bonde ainda. Adicione pessoas acima."));
+ renderLeaders()}
+function ptab(n){$("pa1").hidden=n!==1;$("pa2").hidden=n!==2;$("pt1").setAttribute("aria-pressed",String(n===1));$("pt2").setAttribute("aria-pressed",String(n===2))}
+function addMem(){var n=$("pnn").value.trim().replace(/ +/g," "),r=$("pnr").value.trim().replace(/ +/g," ");
+ if(n.length<2){pe("Escreva o nome da pessoa (mínimo 2 letras).");return}
+ if(MEM.length>=MAXM){pe("Limite de "+MAXM+" membros no bonde.");return}
+ MEM.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:n,r:r||"Membro",l:pLead?1:0});
+ $("pnn").value="";$("pnr").value="";pLead=false;$("pnl").setAttribute("aria-pressed","false");pe("");memSave();renderPanel();$("pnn").focus()}
+function fillCrim(d){var top=d.slice(0,10).map(function(r){return {n:(r.a||"Dono")+" · "+r.n,c:r.c,d:r.d,me:r.me}});
+ fill($("rk4"),top,function(r){return "R$ "+r.d.toLocaleString("pt-BR")});
+ $("rkc").textContent=d.length?"👑 Maior criminoso: "+(d[0].a||"Dono")+" · "+d[0].n:""}
+function fillLeaders(arr){var ol=$("rk3");ol.innerHTML="";if(!arr.length){ol.appendChild(el("li",null,"Crie um bonde para aparecer aqui."));return}
+ arr.forEach(function(r){var li=el("li","lg"+(r.me?" me":"")),h=el("div","lh"),d=el("span","dot");d.style.background=r.c;h.appendChild(d);h.appendChild(el("span","nm",r.n));li.appendChild(h);
+  li.appendChild(el("div","ll","👑 "+(r.a||"Dono")));r.m.filter(function(m){return m.l}).forEach(function(m){li.appendChild(el("div","ll","⭐ "+m.n+" · "+m.r))});ol.appendChild(li)})}
+$("bpn").onclick=function(){if(!window.BN){toast("Crie seu bonde primeiro 🔥");return}ptab(1);pe("");renderPanel();$("pn").hidden=false};
+$("pnx").onclick=function(){$("pn").hidden=true};
+$("pt1").onclick=function(){ptab(1)};$("pt2").onclick=function(){ptab(2)};
+$("pnl").onclick=function(){pLead=!pLead;this.setAttribute("aria-pressed",String(pLead))};
+$("pna").onclick=addMem;
+$("pnn").onkeydown=function(ev){if(ev.key==="Enter")$("pnr").focus()};
+$("pnr").onkeydown=function(ev){if(ev.key==="Enter")addMem()};
+// renda do bonde
+function rendaCusto(){return 500*(RL+1)*Math.pow(2,Math.floor(RL/5))}
+function rendaPS(L){return L*Math.pow(2,Math.floor(L/5))}
+function rendaSave(){try{localStorage.setItem("rendaN",String(RL))}catch(x){}}
+function rendaUI(){var on=!!window.BN&&(RU||mine()>0);if(on&&!RU){RU=true;try{localStorage.setItem("rendaOn","1")}catch(x){}}
+ $("rdb").hidden=!on;if($("rd").hidden)return;
+ $("rdl").textContent="Nível "+RL;var ps=rendaPS(RL),nx=(Math.floor(RL/5)+1)*5;$("rdg").textContent="+R$ "+ps.toLocaleString("pt-BR")+" por segundo do bonde. Total: R$ "+(1+ps).toLocaleString("pt-BR")+"/s. ⚡ A renda dobra no nível "+nx+" (faltam "+(nx-RL)+").";
+ var b=$("rde");b.textContent="⬆️ Evoluir · R$ "+rendaCusto().toLocaleString("pt-BR");b.style.opacity=money>=rendaCusto()?1:.6;$("rdq").style.color=okc(window.BC)}
+$("rdb").onclick=function(){$("rdm").textContent="";$("rd").hidden=false;rendaUI()};
+$("rdx").onclick=function(){$("rd").hidden=true};
+$("rde").onclick=function(){$("rdm").style.color="";var c=rendaCusto();if(!window.spend(c)){$("rdm").textContent="Faltam R$ "+Math.ceil(c-money).toLocaleString("pt-BR")+" para evoluir.";return}RL++;rendaSave();if(RL%5===0){$("rdm").style.color="#2f9e44";$("rdm").textContent="🔥 A renda dobrou!"}else $("rdm").textContent="";writeBonde();window.upTop();refresh()};
+// admin (só o dono da página)
+function adNum(){var s=$("adv").value.replace(/\D/g,"");return s?Math.min(1e12,parseInt(s,10)):-1}
+function adMsg(s){$("ade").textContent=s;$("adp").textContent="Seu dinheiro: R$ "+Math.floor(money).toLocaleString("pt-BR")}
+function adGive(n,set){money=set?n:money+n;saveMoney();window.upTop();writeBonde();refresh();adMsg(set?"Dinheiro definido.":"+R$ "+n.toLocaleString("pt-BR")+" adicionados.")}
+$("adb").onclick=function(){$("adv").value="";adMsg("");$("ad").hidden=false};
+$("adx").onclick=function(){$("ad").hidden=true};
+$("ada").onclick=function(){var n=adNum();if(n<=0){adMsg("Digite um valor maior que 0.");return}adGive(n,false)};
+$("ads").onclick=function(){var n=adNum();if(n<0){adMsg("Digite o valor total.");return}adGive(n,true)};
+document.querySelectorAll(".ak").forEach(function(b){b.onclick=function(){adGive(+b.dataset.v,false)}});
+(async function(){try{var cl=window.claude;if(!cl||!cl.use)return;var u=await cl.use("user");if(!u)return;if(await u.isOwner())$("adb").hidden=false}catch(x){}})();
+// nome do jogador (pedido ao entrar no jogo)
+function entry(edit){$("enu").textContent=edit&&window.MYUID?"Seu ID (para ser admin): "+window.MYUID:"";$("enn").value=edit?(window.BA||""):"";$("ene").textContent="";$("enc").hidden=!edit;$("en").hidden=false;setTimeout(function(){$("enn").focus()},50)}
+function entrySave(){var v=$("enn").value.trim().replace(/ +/g," ");if(v.length<2){$("ene").textContent="Escreva seu nome (mínimo 2 letras).";return}window.BA=v.slice(0,20);try{localStorage.setItem("bondeApelido",window.BA)}catch(x){}$("en").hidden=true;if(window.BN)writeBonde();refresh();window.upTop();if(!$("pn").hidden)renderPanel()}
+$("enk").onclick=entrySave;$("enc").onclick=function(){$("en").hidden=true};$("enn").onkeydown=function(ev){if(ev.key==="Enter")entrySave()};
+if(!window.BA)entry(false);
+// compartilhado
+(async function(){try{var cl=window.claude;if(!cl||!cl.use)return;var u=await cl.use("user"),d=await cl.use("db");if(!u||!d)return;var id=await u.id();if(!id)return;
+ var localF=Object.keys(FAV);db=d;uid=id;online=true;
+ d.collection("favelas").onSnapshot(function(sn){var m={};sn.docs.forEach(function(x){var v=x.data();if(v&&v.u)m[x.id]=String(v.u)});FAV=m;
+  if(!migrated&&!sn.metadata.fromCache){migrated=true;localF.forEach(function(k){if(!FAV[k]){FAV[k]=uid;d.doc("favelas/"+k).set({u:uid,at:Date.now()}).catch(function(){})}});if(localF.length){try{localStorage.removeItem("terr3");localStorage.removeItem("terr4")}catch(x){}}}
+  applyAll();window.upTop();refresh()},function(){});
+ d.collection("bondes").onSnapshot(function(sn){var m={};sn.docs.forEach(function(x){m[x.id]=x.data()});BON=m;var o=m[uid];if(o&&!gotMem&&!sn.metadata.fromCache){gotMem=true;if(+o.r>RL){RL=Math.floor(+o.r);rendaSave();rendaUI()}if(!MEM.length&&Array.isArray(o.m)&&o.m.length){MEM=clean(o.m);memLocal();renderPanel()}}if(o&&!gotMoney){gotMoney=true;if((+o.d||0)>money)money=+o.d}
+  if(!bonReady&&!sn.metadata.fromCache){bonReady=true;writeBonde()}applyAll();window.upTop();refresh()},function(){});
+}catch(x){}})();
+window.upTop()})();
+function J(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+function polys(g){return (g.type==="Polygon"?[g.coordinates]:g.coordinates).map(function(p){return p.map(function(r){return r.map(function(c){return [X(c[0]),Y(c[1])]})})})}
+var UF={11:"RO",12:"AC",13:"AM",14:"RR",15:"PA",16:"AP",17:"TO",21:"MA",22:"PI",23:"CE",24:"RN",25:"PB",26:"PE",27:"AL",28:"SE",29:"BA",31:"MG",32:"ES",33:"RJ",35:"SP",41:"PR",42:"SC",43:"RS",50:"MS",51:"MT",52:"GO",53:"DF"};
+function load(){var B="https://servicodados.ibge.gov.br/api/",M=B+"v4/malhas/paises/BR?formato=application/vnd.geo+json&qualidade=minima&intrarregiao=";
+  return Promise.all([J(M+"UF"),J(M+"municipio"),J(B+"v1/localidades/municipios")]).then(function(a){var uf={},nomes={};
+    a[0].features.forEach(function(f){uf[UF[f.properties.codarea]]=polys(f.geometry)});a[2].forEach(function(m){nomes[m.id]=m.nome});
+    var mu=a[1].features.map(function(f){var id=f.properties.codarea,p=polys(f.geometry),big=p.reduce(function(a,q){return q[0].length>a.length?q[0]:a},[]),b=[1e9,1e9,-1e9,-1e9],x=0,z=0;
+      p.forEach(function(q){q[0].forEach(function(c){b=[Math.min(b[0],c[0]),Math.min(b[1],c[1]),Math.max(b[2],c[0]),Math.max(b[3],c[1])]})});big.forEach(function(c){x+=c[0];z+=c[1]});
+      var s=UF[String(id).slice(0,2)],n=nomes[id]||String(id);return {n:n,uf:s,p:p,b:b,x:x/big.length,z:z/big.length,cap:D.some(function(d){return d[0]===s&&d[2]===n})}});
+    mu.sort(function(a,b){return b.cap-a.cap||(b.b[2]-b.b[0])*(b.b[3]-b.b[1])-(a.b[2]-a.b[0])*(a.b[3]-a.b[1])});return {uf:uf,mu:mu}})}
+var GEO=null;
+document.getElementById("ld").textContent="Baixando todas as cidades…";
+window.onerror=function(m,u,l){var c=document.getElementById("c");c.textContent="Erro: "+m+" (linha "+l+")"};
+Promise.race([load(),new Promise(function(ok,no){setTimeout(no,8000)})]).then(function(g){GEO=g},function(){}).then(function(){try{init();
+  document.getElementById("c").textContent=GEO?GEO.mu.length+" municípios no mapa. Aproxime para ver os nomes.":"Territórios ilustrativos em vermelho. Aproxime para ver melhor."}catch(e){document.getElementById("ld").textContent="Erro ao montar o 3D: "+e.message}});
+</script>
+
+</body></html>
