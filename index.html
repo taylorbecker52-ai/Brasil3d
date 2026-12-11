@@ -70,6 +70,7 @@ canvas{display:block;width:100%;height:100%}
 .ib{flex:none;width:34px;height:34px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font-size:15px;cursor:pointer;padding:0}
 .ib[aria-pressed="true"]{background:#f5b700;border-color:#f5b700}
 .mb button.tg[aria-pressed="true"]{background:#f5b700;color:#111;border-color:#f5b700}
+#en input+input{margin-top:8px}.mc input:disabled,.mb button:disabled{opacity:.6}
 #rdb{position:absolute;left:8px;bottom:116px;z-index:6;height:46px;border-radius:23px;padding:0 14px;border:1px solid rgba(255,255,255,.25);background:rgba(10,30,50,.78);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
 .rdw{display:flex;align-items:center;gap:14px;margin-top:8px}
 .bq{flex:none;width:84px;height:104px;border-radius:14px;background:var(--bg);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.6))}
@@ -89,7 +90,7 @@ canvas{display:block;width:100%;height:100%}
 
 <div class="md" id="mt" hidden><div class="mc"><b id="mtt"></b><p id="mtp"></p><div class="mb"><button id="mtc">Cancelar</button><button class="pr" id="mtk">Marcar</button></div></div></div>
 <div class="md" id="md" hidden><div class="mc"><b id="bnt">Criar seu bonde</b><p id="bnp">Esse nome aparece no ranking. Dê um nome ao seu bonde para continuar.</p><input id="bn" maxlength="30" placeholder="Nome do bonde" autocomplete="off"><p style="margin:12px 0 0">Cor do bonde</p><div class="sw" id="sw"></div><div class="er" id="be"></div><div class="mb"><button id="bc">Cancelar</button><button class="pr" id="bs">Criar bonde</button></div></div></div>
-<div class="md" id="en" hidden><div class="mc"><b>🇧🇷 Bem-vindo ao Brasil 3D</b><p>Qual é o seu nome? Ele aparece no ranking de maior criminoso.</p><input id="enn" maxlength="20" placeholder="Seu nome" autocomplete="off"><div class="er" id="ene"></div><div class="rkn" id="enu" style="word-break:break-all;user-select:all"></div><div class="mb"><button type="button" id="enc" hidden>Cancelar</button><button type="button" class="pr" id="enk">Entrar</button></div></div></div>
+<div class="md" id="en" hidden><div class="mc"><b id="ent">🇧🇷 Criar sua conta</b><p id="enp"></p><input id="enn" maxlength="20" placeholder="Seu nome" autocomplete="name"><input id="enm" type="email" maxlength="80" placeholder="Seu e-mail" autocomplete="email" inputmode="email" autocapitalize="off"><div class="er" id="ene"></div><div class="rkn" id="enu" style="word-break:break-all;user-select:all"></div><div class="mb"><button type="button" id="enc" hidden>Cancelar</button><button type="button" class="pr" id="enk">Criar conta</button></div></div></div>
 <div class="md" id="ad" hidden><div class="mc"><b>🛠️ Painel de admin</b><p id="adp"></p><input id="adv" inputmode="numeric" placeholder="Quanto dinheiro?" autocomplete="off"><div class="mb"><button type="button" class="pr" id="ada">Adicionar</button><button type="button" id="ads">Definir total</button></div><div class="mb"><button type="button" class="ak" data-v="1000">+1 mil</button><button type="button" class="ak" data-v="50000">+50 mil</button><button type="button" class="ak" data-v="1000000">+1 mi</button></div><div class="er" id="ade"></div><div class="mb"><button type="button" id="adx">Fechar</button></div></div></div>
 <div class="md" id="rd" hidden><div class="mc"><b>💸 Renda do bonde</b><p>Seu território rende dinheiro extra. Cada nível rende mais por segundo e, de tempos em tempos, a renda dobra.</p><div class="rdw"><div class="bq" id="rdq"><svg viewBox="0 0 60 90" width="60" height="90" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="16" r="10" fill="currentColor"/><path d="M30 28V58M30 36L12 48M30 36L48 48M30 58L16 82M30 58L44 82"/></g></svg></div><div class="rdi"><b id="rdl"></b><span class="rg" id="rdg"></span><button type="button" class="ev" id="rde">⬆️ Evoluir</button></div></div><div class="er" id="rdm"></div><div class="mb"><button class="pr" id="rdx">Fechar</button></div></div></div>
 <div class="md" id="pn" hidden><div class="mc rk"><b>👑 Painel do bonde</b><div class="rkn" id="pnh"></div><div class="tabs"><button type="button" id="pt1" aria-pressed="true">👥 Membros</button><button type="button" id="pt2" aria-pressed="false">⭐ Líderes</button></div>
@@ -323,6 +324,7 @@ window.BONDE_CUSTO=50000;window.ink=function(h){var n=parseInt(h.slice(1),16);re
 function drawSw(){sw.innerHTML="";PAL.forEach(function(c){var k=document.createElement("button");k.type="button";k.style.background=c;k.setAttribute("aria-label","Cor "+c);k.setAttribute("aria-pressed",String(c===pick));k.onclick=function(){pick=c;drawSw()};sw.appendChild(k)});
  var ci=document.createElement("input");ci.type="color";ci.id="bk";ci.value=pick;ci.title="Outra cor";ci.setAttribute("aria-label","Outra cor");ci.oninput=function(){pick=ci.value;sw.querySelectorAll("button").forEach(function(k){k.setAttribute("aria-pressed","false")})};sw.appendChild(ci)}
 function r(){window.BN=name;window.BC=col;document.getElementById("bd").textContent=name?"🔥 Editar bonde":"🔥 Criar bonde · R$ 50.000";document.getElementById("bpn").hidden=!name;if(window.upTop)window.upTop()}
+window.setBonde=function(n,c){name=n;col=/^#[0-9a-f]{6}$/i.test(c)?c:"#e8590c";try{localStorage.setItem("bonde",n);localStorage.setItem("bondeCor",col)}catch(x){}r()};
 function save(){var v=i.value.trim().split(/ +/).join(" ");if(!v){e.textContent="Você precisa dar um nome ao bonde.";return}if(v.length<2){e.textContent="O nome precisa ter pelo menos 2 letras.";return}
  var nova=!name;if(nova&&!(window.spend&&window.spend(window.BONDE_CUSTO))){var tem=window.getMoney?window.getMoney():0;e.textContent="Criar um bonde custa R$ 50.000. Você tem R$ "+tem.toLocaleString("pt-BR")+" e ganha cerca de R$ 1 por segundo. Faltam R$ "+Math.max(0,window.BONDE_CUSTO-tem).toLocaleString("pt-BR")+".";return}
  name=v;col=pick;try{localStorage.setItem("bonde",v);localStorage.setItem("bondeCor",col)}catch(x){}m.hidden=true;r();if(window.onColor)window.onColor();document.getElementById("n").textContent="🔥 "+name;document.getElementById("c").textContent=nova?"Seu bonde foi criado por R$ 50.000!":"Bonde atualizado!"}
@@ -330,7 +332,8 @@ b.onclick=function(){var tem=window.getMoney?window.getMoney():0;document.getEle
 document.getElementById("bc").onclick=function(){m.hidden=true};document.getElementById("bs").onclick=save;
 i.onkeydown=function(ev){if(ev.key==="Enter")save()};r()})();
 (function(){var mk=false,pend=-1,tm=0,$=function(x){return document.getElementById(x)};
-var uid="local",db=null,online=false,FAV={},BON={},money=0,lastT=Date.now(),LT=0,CD=2*24*3600*1000,gotMoney=false,migrated=false,bonReady=false,wb=false,wbDirty=false;
+var restoring=false,pendAcc=null,uid="local",db=null,online=false,FAV={},BON={},money=0,lastT=Date.now(),LT=0,CD=2*24*3600*1000,gotMoney=false,migrated=false,bonReady=false,wb=false,wbDirty=false;
+window.BE="";try{window.BE=(localStorage.getItem("bondeEmail")||"").slice(0,80)}catch(x){}
 try{money=+localStorage.getItem("dinheiro")||0;LT=+localStorage.getItem("terrT")||0}catch(x){}
 var RL=0,RU=false;try{RL=Math.max(0,Math.floor(+localStorage.getItem("rendaN")||0));RU=localStorage.getItem("rendaOn")==="1"}catch(x){}
 var MEM=[],MAXM=40,gotMem=false;try{MEM=clean(JSON.parse(localStorage.getItem("bondeMem")||"[]"))}catch(x){}
@@ -346,11 +349,11 @@ function fmt(ms){var m=Math.ceil(ms/60000),d=Math.floor(m/1440),h=Math.floor(m%1
 function btn(){var b=$("bt2"),l=left();b.textContent=l?"⏳ Em "+fmt(l):"🚩 Marcar território";b.style.opacity=l?.7:1}
 function toast(s,keep){var h=$("ht");h.textContent=s;h.hidden=false;clearTimeout(tm);if(!keep)tm=setTimeout(function(){if(!mk)h.hidden=true},3500)}
 window.toastMsg=toast;window.markOn=function(){return mk};
-function saveMoney(){try{localStorage.setItem("dinheiro",String(money))}catch(x){}}
+function saveMoney(){if(restoring)return;try{localStorage.setItem("dinheiro",String(money))}catch(x){}}
 window.getMoney=function(){return Math.floor(money)};
 window.spend=function(n){if(!(money>=n))return false;money-=n;saveMoney();window.upTop();return true};
 window.upTop=function(){var t=$("tp"),n=window.BN?mine():0;rendaUI();t.hidden=false;t.style.background="rgba(14,20,17,.9)";t.style.color="#8df0a6";t.style.fontVariantNumeric="tabular-nums";t.textContent="💰 R$ "+Math.floor(money).toLocaleString("pt-BR")+(n?" · 🚩 "+n:"")};
-function writeBonde(){if(!db||!online||!bonReady||(!window.BN&&!window.BA))return;if(wb){wbDirty=true;return}wb=true;
+function writeBonde(){if(restoring||!db||!online||!bonReady||(!window.BN&&!window.BA))return;if(wb){wbDirty=true;return}wb=true;
  db.doc("bondes/"+uid).set({n:window.BN||"",c:okc(window.BC),d:Math.floor(money),m:MEM.slice(0,MAXM),r:RL,a:window.BA||"",at:Date.now()}).catch(function(){}).then(function(){wb=false;if(wbDirty){wbDirty=false;writeBonde()}})}
 // ranking
 function rows(){var cnt={},list=[],us={};for(var k in FAV){var u=FAV[k];cnt[u]=(cnt[u]||0)+1}
@@ -452,18 +455,45 @@ $("ada").onclick=function(){var n=adNum();if(n<=0){adMsg("Digite um valor maior 
 $("ads").onclick=function(){var n=adNum();if(n<0){adMsg("Digite o valor total.");return}adGive(n,true)};
 document.querySelectorAll(".ak").forEach(function(b){b.onclick=function(){adGive(+b.dataset.v,false)}});
 (async function(){try{var cl=window.claude;if(!cl||!cl.use)return;var u=await cl.use("user");if(!u)return;if(await u.isOwner())$("adb").hidden=false}catch(x){}})();
-// nome do jogador (pedido ao entrar no jogo)
-function entry(edit){$("enu").textContent=edit&&window.MYUID?"Seu ID: "+window.MYUID:"";$("enn").value=edit?(window.BA||""):"";$("ene").textContent="";$("enc").hidden=!edit;$("en").hidden=false;setTimeout(function(){$("enn").focus()},50)}
-function entrySave(){var v=$("enn").value.trim().replace(/ +/g," ");if(v.length<2){$("ene").textContent="Escreva seu nome (mínimo 2 letras).";return}window.BA=v.slice(0,20);try{localStorage.setItem("bondeApelido",window.BA)}catch(x){}$("en").hidden=true;writeBonde();refresh();window.upTop();if(!$("pn").hidden)renderPanel()}
-$("enk").onclick=entrySave;$("enc").onclick=function(){$("en").hidden=true};$("enn").onkeydown=function(ev){if(ev.key==="Enter")entrySave()};
-if(!window.BA)entry(false);
+// conta: nome + e-mail (obrigatórios para entrar no jogo)
+var EMRE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function emHash(e){try{if(window.crypto&&crypto.subtle&&window.TextEncoder)return crypto.subtle.digest("SHA-256",new TextEncoder().encode(e)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2)}).join("")})}catch(x){}return Promise.resolve("p"+encodeURIComponent(e).replace(/\./g,"%2E"))}
+function accSync(nm,em){if(!db||!online)return Promise.resolve({st:"offline"});
+ return emHash(em).then(function(h){var ref=db.doc("emails/"+h);return ref.get().then(function(s){var d=s.exists?s.data():null;
+  if(d&&d.u&&d.u!==uid)return {st:"exists",u:String(d.u),n:String(d.n||"")};
+  var now=Date.now();
+  return ref.set({u:uid,n:nm,at:(d&&d.at)||now}).then(function(){db.doc("contas/"+uid).set({n:nm,e:em,up:now},{merge:true}).catch(function(){});return {st:"ok"}})})}).catch(function(){return {st:"error"}})}
+function entry(edit){pendAcc=null;var has=!!window.BE;
+ $("ent").textContent=edit?"Sua conta":"🇧🇷 Criar sua conta";
+ $("enp").textContent=edit?"Você pode trocar o nome. O e-mail da conta não muda.":"Coloque seu nome e seu e-mail para criar a conta. O nome aparece no ranking de maior criminoso. O e-mail não aparece no jogo.";
+ $("enu").textContent=edit&&window.MYUID?"Seu ID: "+window.MYUID:"";
+ $("enn").value=window.BA||"";$("enm").value=window.BE||"";$("enm").disabled=!!(edit&&has);
+ $("ene").textContent="";$("enk").disabled=false;$("enk").textContent=edit&&has?"Salvar":"Criar conta";$("enc").hidden=!edit;$("en").hidden=false;
+ var f=(!edit&&window.BA)?"enm":"enn";setTimeout(function(){$(f).focus()},50)}
+function entrySave(){
+ var er=$("ene"),k=$("enk"),v=$("enn").value.trim().replace(/ +/g," ").slice(0,20),em=$("enm").value.trim().toLowerCase();
+ if(v.length<2){er.textContent="Escreva seu nome (mínimo 2 letras).";return}
+ if(em.length>80||!EMRE.test(em)){er.textContent="Escreva um e-mail válido, como nome@email.com.";return}
+ k.disabled=true;er.textContent="Salvando…";
+ accSync(v,em).then(function(r){k.disabled=false;
+  if(r.st==="exists"){er.textContent="Esse e-mail já está em uso por outra conta. Use outro e-mail.";return}
+  er.textContent="";window.BA=v;window.BE=em;
+  try{localStorage.setItem("bondeApelido",v);localStorage.setItem("bondeEmail",em);localStorage.setItem("contaOk",r.st==="ok"?"1":"0")}catch(x){}
+  $("en").hidden=true;writeBonde();refresh();window.upTop();if(!$("pn").hidden)renderPanel();
+  toast(r.st==="ok"?"✅ Conta salva! Bem-vindo, "+v:"Conta criada neste aparelho. Não consegui salvar online agora; vou tentar de novo depois.")})}
+$("enk").onclick=entrySave;$("enc").onclick=function(){$("en").hidden=true};
+$("enn").onkeydown=function(ev){if(ev.key==="Enter"){if($("enm").disabled)entrySave();else $("enm").focus()}};
+$("enm").onkeydown=function(ev){if(ev.key==="Enter")entrySave()};
+$("enm").oninput=function(){if(pendAcc){pendAcc=null;$("enk").textContent="Criar conta";$("ene").textContent=""}};
+if(!window.BA||!window.BE)entry(false);
 // compartilhado
 (async function(){try{var cl=window.claude;if(!cl||!cl.use)return;var u=await cl.use("user"),d=await cl.use("db");if(!u||!d)return;var id=await u.id();if(!id)return;
- var localF=Object.keys(FAV);db=d;uid=id;online=true;
+ var localF=Object.keys(FAV);db=d;uid=id;window.MYUID=id;online=true;
+ try{if(window.BA&&window.BE&&localStorage.getItem("contaOk")!=="1")accSync(window.BA,window.BE).then(function(r){if(r.st==="ok")try{localStorage.setItem("contaOk","1")}catch(x){}})}catch(x){}
  d.collection("favelas").onSnapshot(function(sn){var m={};sn.docs.forEach(function(x){var v=x.data();if(v&&v.u)m[x.id]=String(v.u)});FAV=m;
   if(!migrated&&!sn.metadata.fromCache){migrated=true;localF.forEach(function(k){if(!FAV[k]){FAV[k]=uid;d.doc("favelas/"+k).set({u:uid,at:Date.now()}).catch(function(){})}});if(localF.length){try{localStorage.removeItem("terr3");localStorage.removeItem("terr4")}catch(x){}}}
   applyAll();window.upTop();refresh()},function(){});
- d.collection("bondes").onSnapshot(function(sn){var m={};sn.docs.forEach(function(x){m[x.id]=x.data()});BON=m;var o=m[uid];if(o&&!gotMem&&!sn.metadata.fromCache){gotMem=true;if(+o.r>RL){RL=Math.floor(+o.r);rendaSave();rendaUI()}if(!MEM.length&&Array.isArray(o.m)&&o.m.length){MEM=clean(o.m);memLocal();renderPanel()}}if(o&&!gotMoney){gotMoney=true;if((+o.d||0)>money)money=+o.d}
+ d.collection("bondes").onSnapshot(function(sn){var m={};sn.docs.forEach(function(x){m[x.id]=x.data()});BON=m;var o=m[uid];if(o&&!gotMem&&!sn.metadata.fromCache){gotMem=true;if(o.n&&!window.BN&&window.setBonde)window.setBonde(o.n,o.c);if(+o.r>RL){RL=Math.floor(+o.r);rendaSave();rendaUI()}if(!MEM.length&&Array.isArray(o.m)&&o.m.length){MEM=clean(o.m);memLocal();renderPanel()}}if(o&&!gotMoney){gotMoney=true;if((+o.d||0)>money)money=+o.d}
   if(!bonReady&&!sn.metadata.fromCache){bonReady=true;writeBonde()}applyAll();window.upTop();refresh()},function(){});
 }catch(x){}})();
 window.upTop()})();
