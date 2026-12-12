@@ -83,6 +83,8 @@ canvas{display:block;width:100%;height:100%}
 .rdi .ev{width:100%;padding:12px;border-radius:10px;border:0;background:#2f9e44;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
 #mnb{bottom:170px}#adb{bottom:224px}#mnb,#adb{position:absolute;left:8px;z-index:6;height:46px;border-radius:23px;padding:0 14px;border:1px solid rgba(255,255,255,.25);background:rgba(10,30,50,.78);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
 
+/* ===== v6: menus recolhidos ===== */
+#v.cl #lm>button:not(#rkb),#v.cl .sd>button:not(#bd):not(#hm){display:none!important}
 /* ===== v5 ===== */
 .sd{gap:6px}
 .sd button{width:42px;height:42px;font-size:18px}
@@ -108,7 +110,7 @@ canvas{display:block;width:100%;height:100%}
 <div class="app">
 <h1>🇧🇷 Brasil 3D</h1>
 <p class="sub">Toque e arraste em qualquer lugar do mapa para virar e olhar. Dois dedos movem e aproximam. O botão 🔄 troca entre girar e mover. <span style="opacity:.55">· versão 5</span></p>
-<div id="v"><canvas id="lb" style="position:absolute;inset:0;pointer-events:none;z-index:2"></canvas><div id="ld">Carregando mapa 3D…</div><div class="tp" id="tp" hidden></div><div class="ht" id="ht" hidden></div><div id="lm"><button id="rkb">🏆 Ranking</button><button id="bpn" hidden>👑 Painel do bonde</button><button id="rdb" hidden>💸 Renda do bonde</button><button id="awb" hidden>🔫 Armamentos</button><button id="mnb" hidden>🏙️ Dominar município</button><button id="adb" hidden>🛠️ Admin</button></div><div class="sd"><button id="bp" title="Aproximar">＋</button><button id="bm" title="Afastar">−</button><button id="br" title="Reiniciar vista">⌖</button><button id="bw" class="tx" title="Girar ou mover o mapa">🔄 Girar</button><button id="bf" class="tx">🔴 Favelas</button><button id="bd" class="tx" title="Bonde">🔥 Criar bonde</button><button id="bt2" class="tx" title="Marcar território">🚩 Marcar território</button></div><div id="ft" hidden><canvas id="fc"></canvas><button id="fs" type="button">Pular ⏭️</button></div></div>
+<div id="v"><canvas id="lb" style="position:absolute;inset:0;pointer-events:none;z-index:2"></canvas><div id="ld">Carregando mapa 3D…</div><div class="tp" id="tp" hidden></div><div class="ht" id="ht" hidden></div><div id="lm"><button id="rkb">🏆 Ranking</button><button id="bpn" hidden>👑 Painel do bonde</button><button id="rdb" hidden>💸 Renda do bonde</button><button id="awb" hidden>🔫 Armamentos</button><button id="mnb" hidden>🏙️ Dominar município</button><button id="adb" hidden>🛠️ Admin</button></div><div class="sd"><button id="bp" title="Aproximar">＋</button><button id="bm" title="Afastar">−</button><button id="hm" type="button" title="Menu">☰</button><button id="br" title="Reiniciar vista">⌖</button><button id="bw" class="tx" title="Girar ou mover o mapa">🔄 Girar</button><button id="bf" class="tx">🔴 Favelas</button><button id="bd" class="tx" title="Bonde">🔥 Criar bonde</button><button id="bt2" class="tx" title="Marcar território">🚩 Marcar território</button></div><div id="ft" hidden><canvas id="fc"></canvas><button id="fs" type="button">Pular ⏭️</button></div></div>
 <div class="chips" id="st" hidden><span id="s1"></span><span id="s2"></span><span id="s3"></span></div>
 
 <div class="md" id="mt" hidden><div class="mc"><b id="mtt"></b><p id="mtp"></p><div class="mb"><button id="mtc">Cancelar</button><button class="pr" id="mtk">Marcar</button></div></div></div>
@@ -796,6 +798,13 @@ document.getElementById("ld").textContent="Baixando todas as cidades…";
 window.onerror=function(m,u,l){var c=document.getElementById("c");c.textContent="Erro: "+m+" (linha "+l+")"};
 Promise.race([load(),new Promise(function(ok,no){setTimeout(no,8000)})]).then(function(g){GEO=g},function(){}).then(function(){try{init();
   document.getElementById("c").textContent=GEO?GEO.mu.length+" municípios no mapa. Aproxime para ver os nomes.":"Territórios ilustrativos em vermelho. Aproxime para ver melhor."}catch(e){document.getElementById("ld").textContent="Erro ao montar o 3D: "+e.message}});
+</script>
+<script>
+(function(){var v=document.getElementById("v"),h=document.getElementById("hm");v.classList.add("cl");
+function set(o){v.classList.toggle("cl",!o);h.textContent=o?"✖️":"☰"}
+h.onclick=function(){set(v.classList.contains("cl"))};
+v.addEventListener("click",function(e){var b=e.target.closest("button");if(b&&b.id!=="hm"&&b.id!=="bp"&&b.id!=="bm"&&b.closest("#lm,.sd"))set(false)});
+})();
 </script>
 
 </body></html>
