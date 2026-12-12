@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Brasil 3D</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="Mapa 3D interativo do Brasil com estados em relevo, rios, florestas e favelas em vermelho. Crie um bonde por R$ 50.000 com nome e cor, use o painel do dono para adicionar pessoas com o cargo que quiser e marcar líderes, veja a lista de líderes no ranking, pinte favelas na cor do seu bonde e evolua a renda do bonde para ganhar mais dinheiro por segundo.">
+<meta name="claude:search" content="Mapa 3D interativo do Brasil com estados em relevo, rios, florestas e favelas em vermelho. Crie um bonde por R$ 50.000 com nome e cor, use o painel do dono para adicionar pessoas com o cargo que quiser e marcar líderes, veja o ranking de território e líderes, pinte favelas e domine municípios de graça (1 por dia), compre AK-47 e Glock, resgate o caixa do bonde e veja a troca de tiro de bonecos quando tomar território de outro bonde.">
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <style>
@@ -14,7 +14,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-
 .app{max-width:760px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
 h1{font-size:20px;margin:2px 0}
 .sub{color:var(--mut);font-size:13px;margin:0 0 8px}
-#v{position:relative;width:100%;height:min(66vh,640px);min-height:360px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#1b6a96,#06223d);touch-action:none}
+#v{position:relative;width:100%;height:min(72vh,700px);min-height:360px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#1b6a96,#06223d);touch-action:none}
 canvas{display:block;width:100%;height:100%}
 #ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;background:#06223d}
 .bt{display:flex;gap:8px;margin-top:8px}
@@ -82,22 +82,51 @@ canvas{display:block;width:100%;height:100%}
 .rdi .rg{color:var(--mut);font-size:13px}
 .rdi .ev{width:100%;padding:12px;border-radius:10px;border:0;background:#2f9e44;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
 #mnb{bottom:170px}#adb{bottom:224px}#mnb,#adb{position:absolute;left:8px;z-index:6;height:46px;border-radius:23px;padding:0 14px;border:1px solid rgba(255,255,255,.25);background:rgba(10,30,50,.78);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+
+/* ===== v5 ===== */
+.sd{gap:6px}
+.sd button{width:42px;height:42px;font-size:18px}
+.sd button.tx{height:42px;border-radius:21px;font-size:13px;padding:0 12px}
+#lm{position:absolute;left:8px;bottom:8px;z-index:6;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:6px;max-height:calc(100% - 96px);overflow-y:auto;pointer-events:none;scrollbar-width:none;touch-action:pan-y}
+#lm::-webkit-scrollbar{display:none}
+#lm>button{position:static;left:auto;bottom:auto;flex:none;height:42px;border-radius:21px;padding:0 14px;pointer-events:auto;border:1px solid rgba(255,255,255,.25);background:rgba(10,30,50,.78);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips[hidden]{display:none}
+.chips span{background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.wc{display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:10px;margin-top:10px}
+.wi{flex:none;width:92px;height:64px;border-radius:10px;background:var(--card);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;color:var(--fg)}
+.wc .rdi .ev{background:#e8590c}
+.cx{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin-top:10px}
+.cx span{color:var(--mut);font-size:13px;flex:1 1 100%}
+.cx b{font-size:22px;flex:1;font-variant-numeric:tabular-nums}
+.cx .ev{flex:none;width:auto;padding:11px 14px;border-radius:10px;border:0;background:#2f9e44;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+#ft{position:absolute;inset:0;z-index:30;background:#10131a;touch-action:none}
+#ft[hidden]{display:none}
+#fc{position:absolute;inset:0;width:100%;height:100%}
+#fs{position:absolute;right:10px;bottom:10px;z-index:2;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.6);color:#fff;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer}
 </style>
 <div class="app">
 <h1>🇧🇷 Brasil 3D</h1>
-<p class="sub">Arraste para mover o mapa para qualquer lado. Dois dedos (ou botão direito) giram e aproximam. <span style="opacity:.55">· versão 4</span></p>
-<div id="v"><canvas id="lb" style="position:absolute;inset:0;pointer-events:none;z-index:2"></canvas><div id="ld">Carregando mapa 3D…</div><div class="tp" id="tp" hidden></div><div class="ht" id="ht" hidden></div><button id="rkb">🏆 Ranking</button><button id="bpn" hidden>👑 Painel do bonde</button><button id="rdb" hidden>💸 Renda do bonde</button><button id="adb" hidden>🛠️ Admin</button><button id="mnb" hidden>🏙️ Dominar município</button><div class="sd"><button id="bp" title="Aproximar">＋</button><button id="bm" title="Afastar">−</button><button id="br" title="Reiniciar vista">⌖</button><button id="bf" class="tx">🔴 Favelas</button><button id="bd" class="tx" title="Bonde">🔥 Criar bonde</button><button id="bt2" class="tx" title="Marcar território">🚩 Marcar território</button></div></div>
+<p class="sub">Toque e arraste em qualquer lugar do mapa para virar e olhar. Dois dedos movem e aproximam. O botão 🔄 troca entre girar e mover. <span style="opacity:.55">· versão 5</span></p>
+<div id="v"><canvas id="lb" style="position:absolute;inset:0;pointer-events:none;z-index:2"></canvas><div id="ld">Carregando mapa 3D…</div><div class="tp" id="tp" hidden></div><div class="ht" id="ht" hidden></div><div id="lm"><button id="rkb">🏆 Ranking</button><button id="bpn" hidden>👑 Painel do bonde</button><button id="rdb" hidden>💸 Renda do bonde</button><button id="awb" hidden>🔫 Armamentos</button><button id="mnb" hidden>🏙️ Dominar município</button><button id="adb" hidden>🛠️ Admin</button></div><div class="sd"><button id="bp" title="Aproximar">＋</button><button id="bm" title="Afastar">−</button><button id="br" title="Reiniciar vista">⌖</button><button id="bw" class="tx" title="Girar ou mover o mapa">🔄 Girar</button><button id="bf" class="tx">🔴 Favelas</button><button id="bd" class="tx" title="Bonde">🔥 Criar bonde</button><button id="bt2" class="tx" title="Marcar território">🚩 Marcar território</button></div><div id="ft" hidden><canvas id="fc"></canvas><button id="fs" type="button">Pular ⏭️</button></div></div>
+<div class="chips" id="st" hidden><span id="s1"></span><span id="s2"></span><span id="s3"></span></div>
 
 <div class="md" id="mt" hidden><div class="mc"><b id="mtt"></b><p id="mtp"></p><div class="mb"><button id="mtc">Cancelar</button><button class="pr" id="mtk">Marcar</button></div></div></div>
 <div class="md" id="md" hidden><div class="mc"><b id="bnt">Criar seu bonde</b><p id="bnp">Esse nome aparece no ranking. Dê um nome ao seu bonde para continuar.</p><input id="bn" maxlength="30" placeholder="Nome do bonde" autocomplete="off"><p style="margin:12px 0 0">Cor do bonde</p><div class="sw" id="sw"></div><div class="er" id="be"></div><div class="mb"><button id="bc">Cancelar</button><button class="pr" id="bs">Criar bonde</button></div></div></div>
 <div class="md" id="en" hidden><div class="mc"><b id="ent"></b><p id="enp"></p><input id="enn" maxlength="20" placeholder="Seu nome" autocomplete="name"><input id="enm" type="email" maxlength="80" placeholder="Seu e-mail" autocomplete="email" inputmode="email" autocapitalize="off"><input id="enw" type="password" maxlength="60" placeholder="Senha (mínimo 6 caracteres)" autocomplete="new-password"><div class="er" id="ene"></div><div class="rkn" id="enu" style="word-break:break-all;user-select:all"></div><div class="mb"><button type="button" id="enc" hidden>Cancelar</button><button type="button" class="pr" id="enk">Criar conta</button></div><div class="mb"><button type="button" id="enl">Já tenho conta</button></div></div></div>
 <div class="md" id="ad" hidden><div class="mc"><b>🛠️ Painel de admin</b><p id="adp"></p><input id="adv" inputmode="numeric" placeholder="Quanto dinheiro?" autocomplete="off"><div class="mb"><button type="button" class="pr" id="ada">Adicionar</button><button type="button" id="ads">Definir total</button></div><div class="mb"><button type="button" class="ak" data-v="1000">+1 mil</button><button type="button" class="ak" data-v="50000">+50 mil</button><button type="button" class="ak" data-v="1000000">+1 mi</button></div><div class="er" id="ade"></div><div class="rkn">Removidos do ranking</div><ul class="rl" id="adr"></ul><div class="mb"><button type="button" id="adx">Fechar</button></div></div></div>
-<div class="md" id="rd" hidden><div class="mc"><b>💸 Renda do bonde</b><p>Seu território rende dinheiro extra. Cada nível rende mais por segundo e, de tempos em tempos, a renda dobra.</p><div class="rdw"><div class="bq" id="rdq"><svg viewBox="0 0 60 90" width="60" height="90" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="16" r="10" fill="currentColor"/><path d="M30 28V58M30 36L12 48M30 36L48 48M30 58L16 82M30 58L44 82"/></g></svg></div><div class="rdi"><b id="rdl"></b><span class="rg" id="rdg"></span><button type="button" class="ev" id="rde">⬆️ Evoluir</button></div></div><div class="er" id="rdm"></div><div class="mb"><button class="pr" id="rdx">Fechar</button></div></div></div>
+<div class="md" id="rd" hidden><div class="mc rk"><b>💸 Renda do bonde</b><p>O bonde rende dinheiro sozinho e guarda no caixa. Só o dono pode resgatar o dinheiro do caixa.</p>
+<div class="cx"><span>Caixa do bonde</span><b id="rdc">R$ 0</b><button type="button" class="ev" id="rdr">💰 Resgatar</button></div>
+<div class="rdw"><div class="bq" id="rdq"><svg viewBox="0 0 60 90" width="60" height="90" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="16" r="10" fill="currentColor"/><path d="M30 28V58M30 36L12 48M30 36L48 48M30 58L16 82M30 58L44 82"/></g></svg></div><div class="rdi"><b id="rdl"></b><span class="rg" id="rdg"></span><button type="button" class="ev" id="rde">⬆️ Evoluir</button></div></div><div class="er" id="rdm"></div><div class="mb"><button class="pr" id="rdx">Fechar</button></div></div></div>
+<div class="md" id="ar" hidden><div class="mc rk"><b>🔫 Armamentos</b><p>Compre e evolua as armas do seu bonde. A AK-47 aumenta o seu dinheiro por segundo. A Glock aumenta um pouco a renda do caixa do bonde.</p>
+<div class="wc"><div class="wi" id="wia"></div><div class="rdi"><b id="wal"></b><span class="rg" id="wag"></span><button type="button" class="ev" id="wae"></button></div></div>
+<div class="wc"><div class="wi" id="wig"></div><div class="rdi"><b id="wgl"></b><span class="rg" id="wgg"></span><button type="button" class="ev" id="wge"></button></div></div>
+<div class="er" id="arm"></div><div class="mb"><button class="pr" id="arx">Fechar</button></div></div></div>
 <div class="md" id="pn" hidden><div class="mc rk"><b>👑 Painel do bonde</b><div class="rkn" id="pnh"></div><div class="tabs"><button type="button" id="pt1" aria-pressed="true">👥 Membros</button><button type="button" id="pt2" aria-pressed="false">⭐ Líderes</button></div>
 <div id="pa1"><div class="pf"><input id="pnn" maxlength="24" placeholder="Nome da pessoa" autocomplete="off"><input id="pnr" maxlength="24" placeholder="Cargo (escreva o que quiser)" list="cargos" autocomplete="off"><datalist id="cargos"><option value="Braço direito"><option value="Gerente"><option value="Tesoureiro"><option value="Recrutador"><option value="Segurança"><option value="Membro"></datalist></div><div class="mb"><button type="button" class="tg" id="pnl" aria-pressed="false">⭐ Líder</button><button type="button" class="pr" id="pna">Adicionar</button></div><div class="er" id="pne"></div><ul class="rl" id="pl1"></ul></div>
 <div id="pa2" hidden><ul class="rl" id="pl2"></ul></div>
 <div class="mb"><button class="pr" id="pnx">Fechar</button></div></div></div>
-<div class="md" id="rk" hidden><div class="mc rk"><b>🏆 Ranking</b><div class="rkn" id="rkn"></div><div class="tabs"><button type="button" id="tb1" aria-pressed="true">🚩 Territórios</button><button type="button" id="tb2" aria-pressed="false">💰 Dinheiro</button><button type="button" id="tb3" aria-pressed="false">👑 Líderes</button><button type="button" id="tb4" aria-pressed="false">🕴️ Criminoso</button><button type="button" id="tb5" aria-pressed="false">🏙️ Municípios</button></div><ol class="rl" id="rk1"></ol><ol class="rl" id="rk2" hidden></ol><ol class="rl" id="rk3" hidden></ol><div class="rkn" id="rkc" hidden></div><ol class="rl" id="rk4" hidden></ol><ol class="rl" id="rk5" hidden></ol><div class="mb"><button type="button" id="rkme">✏️ Meu nome e ID</button><button class="pr" id="rkx">Fechar</button></div></div></div>
+<div class="md" id="rk" hidden><div class="mc rk"><b>🏆 Ranking</b><div class="rkn" id="rkn"></div><div class="tabs"><button type="button" id="tb1" aria-pressed="true">🚩 Territórios</button><button type="button" id="tb2" aria-pressed="false">💰 Dinheiro</button><button type="button" id="tb3" aria-pressed="false">👑 Líderes</button><button type="button" id="tb4" aria-pressed="false">🕴️ Criminoso</button><button type="button" id="tb5" aria-pressed="false">🏙️ Municípios</button></div><div class="rkn" id="rkt"></div><ol class="rl" id="rk1"></ol><ol class="rl" id="rk2" hidden></ol><ol class="rl" id="rk3" hidden></ol><div class="rkn" id="rkc" hidden></div><ol class="rl" id="rk4" hidden></ol><ol class="rl" id="rk5" hidden></ol><div class="mb"><button type="button" id="rkme">✏️ Meu nome e ID</button><button class="pr" id="rkx">Fechar</button></div></div></div>
 <div class="info"><b id="n">Escolha um estado</b><span id="c">26 estados + Distrito Federal</span></div>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -121,7 +150,7 @@ var ADMIN_UIDS=["R8r1AAWf1Fge4diE2tYY2aBwLPt1","vdHMqWdci2eeS52t9ipszoFLfT93","h
 (function(){
  var ok=typeof firebase!=="undefined"&&FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.apiKey.indexOf("COLE")<0,ready=null;
  if(ok){try{firebase.initializeApp(FIREBASE_CONFIG);
-  var A=firebase.auth();window.FBAUTH=A;var un;ready=new Promise(function(res){un=A.onAuthStateChanged(function(u){if(un)un();res(u)})}).then(function(u){return u||A.signInAnonymously().then(function(c){return c.user})}).then(function(u){window.MYUID=u.uid;return u.uid}).catch(function(){return null})}catch(e){ok=false}}
+  var A=firebase.auth();window.FBAUTH=A;var un;ready=new Promise(function(res){un=A.onAuthStateChanged(function(u){if(un)un();res(u)})}).then(function(u){return u||A.signInAnonymously().then(function(c){return c.user})}).then(function(u){window.MYUID=u.uid;return u.uid}).catch(function(e){window.FBERR=(e&&e.code)||String(e&&e.message||e);return null})}catch(e){window.FBERR=(e&&e.code)||String(e&&e.message||e);ok=false}}
  // mesma interface que a página usava no Claude, agora ligada ao Firebase
  window.claude={use:function(n){
   if(!ok)return Promise.resolve(null);
@@ -182,6 +211,14 @@ box.appendChild(ren.domElement);
 var sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,W/Hh,.5,2000);
 var HOME=new THREE.Vector3(0,330,300);cam.position.copy(HOME);
 var ct=new THREE.OrbitControls(cam,ren.domElement);ct.enableDamping=true;ct.dampingFactor=.08;ct.maxPolarAngle=1.35;ct.minDistance=3;ct.maxDistance=760;ct.screenSpacePanning=false;ct.panSpeed=1.3;ct.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE};ct.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE};
+var DM="rot";try{DM=localStorage.getItem("dragMode")==="pan"?"pan":"rot"}catch(x){}
+function setDM(m,say){DM=m;ct.rotateSpeed=.9;
+ if(m==="rot"){ct.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};ct.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN}}
+ else{ct.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE};ct.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE}}
+ var b=document.getElementById("bw");if(b)b.textContent=m==="rot"?"🔄 Girar":"✋ Mover";try{localStorage.setItem("dragMode",m)}catch(x){}
+ if(say&&window.toastMsg)window.toastMsg(m==="rot"?"1 dedo vira o mapa. 2 dedos movem e dão zoom.":"1 dedo move o mapa. 2 dedos giram e dão zoom.")}
+setDM(DM,false);
+document.getElementById("bw").onclick=function(){setDM(DM==="rot"?"pan":"rot",true)};
 sc.add(new THREE.HemisphereLight(0xcfe6ff,0x3b4a2a,.85));
 var sun=new THREE.DirectionalLight(0xfff2d8,1.05);sun.position.set(-220,320,160);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);var sh=sun.shadow.camera;sh.left=-300;sh.right=300;sh.top=300;sh.bottom=-300;sh.near=50;sh.far=900;sc.add(sun);
@@ -340,30 +377,31 @@ b.onclick=function(){var tem=window.getMoney?window.getMoney():0;document.getEle
 document.getElementById("bc").onclick=function(){m.hidden=true};document.getElementById("bs").onclick=save;
 i.onkeydown=function(ev){if(ev.key==="Enter")save()};r()})();
 (function(){var mk=false,pend=-1,tm=0,$=function(x){return document.getElementById(x)};
-var restoring=false,ISADM=false,HID={},mm=false,pendM=null,MUN={},busyM=false,MUNCUSTO=5000,MUNTAKE=15000,uid="local",db=null,online=false,FAV={},BON={},money=0,lastT=Date.now(),LT=0,CD=2*24*3600*1000,gotMoney=false,migrated=false,bonReady=false,wb=false,wbDirty=false;
+var restoring=false,ISADM=false,HID={},mm=false,pendM=null,MUN={},busyM=false,MUNCUSTO=0,MUNTAKE=0,uid="local",db=null,online=false,FAV={},BON={},money=0,lastT=Date.now(),LT=0,CD=2*24*3600*1000,gotMoney=false,gotArm=false,MCD=24*3600*1000,MT=0,AKL=0,GLL=0,RB=0,BK=0,migrated=false,bonReady=false,wb=false,wbDirty=false;
 window.BE="";try{window.BE=(localStorage.getItem("bondeEmail")||"").slice(0,80)}catch(x){}
 try{money=+localStorage.getItem("dinheiro")||0;LT=+localStorage.getItem("terrT")||0}catch(x){}
 var RL=0,RU=false;try{RL=Math.max(0,Math.floor(+localStorage.getItem("rendaN")||0));RU=localStorage.getItem("rendaOn")==="1"}catch(x){}
+try{AKL=Math.max(0,Math.floor(+localStorage.getItem("armAK")||0));GLL=Math.max(0,Math.floor(+localStorage.getItem("armGL")||0));var rbs=localStorage.getItem("rendaB");RB=rbs===null?RL:Math.max(0,Math.floor(+rbs||0));BK=Math.max(0,+localStorage.getItem("caixaB")||0);MT=+localStorage.getItem("munT")||0}catch(x){}
 var MEM=[],MAXM=40,gotMem=false;try{MEM=clean(JSON.parse(localStorage.getItem("bondeMem")||"[]"))}catch(x){}
 (function(){try{var o=JSON.parse(localStorage.getItem("terr4")||"null");if(!o){var t=JSON.parse(localStorage.getItem("terr3")||"{}");o={};for(var k in t)o[k]=1}for(var k in o)FAV[k]="local"}catch(x){}})();
 function saveLocal(){if(online)return;var o={};for(var k in FAV)if(FAV[k]==="local")o[k]=1;try{localStorage.setItem("terr4",JSON.stringify(o))}catch(x){}}
 function okc(c){return /^#[0-9a-f]{6}$/i.test(c||"")?c:"#e8590c"}
-function bon(u){if(u===uid&&(window.BN||window.BA))return {n:window.BN||"",c:window.BC,d:Math.floor(money),a:window.BA||""};return BON[u]}
+function bon(u){if(u===uid&&(window.BN||window.BA))return {n:window.BN||"",c:window.BC,d:Math.floor(money),a:window.BA||"",ak:AKL};return BON[u]}
 function fn(k){return window.FVL&&window.FVL[k]?window.FVL[k][0]:"favela"}
 function mine(){var n=0;for(var k in FAV)if(FAV[k]===uid)n++;return n}
 function mineM(){var n=0;for(var k in MUN)if(MUN[k]===uid)n++;return n}
 function applyAll(){if(!window.G)return;for(var k in FAV){var b=bon(FAV[k]);if(b&&b.n)window.G.paint(+k,okc(b.c),b.n)}for(var m in MUN){var bm=bon(MUN[m]);if(bm&&bm.n&&window.G.paintMun)window.G.paintMun(m,okc(bm.c))}}
 function left(){return Math.max(0,LT+CD-Date.now())}
 function fmt(ms){var m=Math.ceil(ms/60000),d=Math.floor(m/1440),h=Math.floor(m%1440/60);m=m%60;return d?d+"d "+h+"h":h?h+"h "+m+"min":m+"min"}
-function btn(){var b=$("bt2"),l=left();b.textContent=l?"⏳ Em "+fmt(l):"🚩 Marcar território";b.style.opacity=l?.7:1}
+function btn(){var b=$("bt2"),l=left();b.textContent=l?"⏳ Em "+fmt(l):"🚩 Marcar território";b.style.opacity=l?.7:1;mnbUI()}
 function toast(s,keep){var h=$("ht");h.textContent=s;h.hidden=false;clearTimeout(tm);if(!keep)tm=setTimeout(function(){if(!mk)h.hidden=true},3500)}
 window.toastMsg=toast;window.markOn=function(){return mk};
-function saveMoney(){if(restoring)return;try{localStorage.setItem("dinheiro",String(money))}catch(x){}}
+function saveMoney(){if(restoring)return;try{localStorage.setItem("dinheiro",String(money));localStorage.setItem("caixaB",String(BK))}catch(x){}}
 window.getMoney=function(){return Math.floor(money)};
 window.spend=function(n){if(!(money>=n))return false;money-=n;saveMoney();window.upTop();return true};
-window.upTop=function(){var t=$("tp"),n=window.BN?mine():0;rendaUI();t.hidden=false;t.style.background="rgba(14,20,17,.9)";t.style.color="#8df0a6";t.style.fontVariantNumeric="tabular-nums";t.textContent="💰 R$ "+Math.floor(money).toLocaleString("pt-BR")+(n?" · 🚩 "+n:"")+(window.BN&&mineM()?" · 🏙️ "+mineM():"")};
+window.upTop=function(){var t=$("tp"),n=window.BN?mine():0;rendaUI();statsUI();t.hidden=false;t.style.background="rgba(14,20,17,.9)";t.style.color="#8df0a6";t.style.fontVariantNumeric="tabular-nums";t.textContent="💰 R$ "+Math.floor(money).toLocaleString("pt-BR")+(n?" · 🚩 "+n:"")+(window.BN&&mineM()?" · 🏙️ "+mineM():"")+(window.BN&&BK>=1?" · 🏦 R$ "+Math.floor(BK).toLocaleString("pt-BR"):"")};
 function writeBonde(){if(restoring||!db||!online||!bonReady||(!window.BN&&!window.BA))return;if(wb){wbDirty=true;return}wb=true;
- db.doc("bondes/"+uid).set({n:window.BN||"",c:okc(window.BC),d:Math.floor(money),m:MEM.slice(0,MAXM),r:RL,a:window.BA||"",at:Date.now()}).catch(function(){}).then(function(){wb=false;if(wbDirty){wbDirty=false;writeBonde()}})}
+ db.doc("bondes/"+uid).set({n:window.BN||"",c:okc(window.BC),d:Math.floor(money),m:MEM.slice(0,MAXM),r:RL,ak:AKL,gl:GLL,rb:RB,bk:Math.floor(BK),mt:MT,a:window.BA||"",at:Date.now()}).catch(function(){}).then(function(){wb=false;if(wbDirty){wbDirty=false;writeBonde()}})}
 // ranking
 function rows(){var cnt={},cm={},list=[],us={};for(var k in FAV){var u=FAV[k];cnt[u]=(cnt[u]||0)+1}for(var k2 in MUN){var u2=MUN[k2];cm[u2]=(cm[u2]||0)+1}
  for(var u in BON)us[u]=1;if(window.BN||window.BA)us[uid]=1;
@@ -380,11 +418,11 @@ function fill(ol,arr,val){ol.innerHTML="";if(!arr.length){var e=document.createE
   li.appendChild(p);li.appendChild(dt);li.appendChild(n);li.appendChild(v);
   if(ISADM&&r.u&&!r.me){var xb=document.createElement("button");xb.type="button";xb.className="ib";xb.textContent="🚫";xb.title="Remover do ranking";xb.onclick=function(){hideUser(r)};li.appendChild(xb)}
   ol.appendChild(li)})}
-function renderRank(){var L=rows(),t=L.slice().sort(function(a,b){return b.t-a.t||b.d-a.d}),d=L.slice().sort(function(a,b){return b.d-a.d||b.t-a.t});
- var cb=function(r){return !!r.n};t=t.filter(cb);fill($("rk1"),t.slice(0,10),function(r){return r.t+" 🚩"});fill($("rk2"),d.slice(0,10),function(r){return "R$ "+r.d.toLocaleString("pt-BR")});
+function renderRank(){var L=rows(),t=L.slice().sort(function(a,b){return (b.t+b.mu)-(a.t+a.mu)||b.mu-a.mu||b.d-a.d}),d=L.slice().sort(function(a,b){return b.d-a.d||b.t-a.t});
+ var cb=function(r){return !!r.n};t=t.filter(cb);fill($("rk1"),t.slice(0,10),function(r){return (r.t+r.mu)+" 🚩"});$("rkt").textContent=t.length&&(t[0].t+t[0].mu)>0?"👑 Mais território: "+t[0].n+" · "+t[0].t+" favelas + "+t[0].mu+" municípios = "+(t[0].t+t[0].mu):"Ninguém tem território ainda. Marque uma favela ou domine um município.";fill($("rk2"),d.slice(0,10),function(r){return "R$ "+r.d.toLocaleString("pt-BR")});
  fillLeaders(t.slice(0,15));fillCrim(d);fill($("rk5"),L.filter(cb).sort(function(a,b){return b.mu-a.mu||b.t-a.t}).slice(0,10),function(r){return r.mu+" 🏙️"});$("rkn").textContent=online?(L.length<2?"Só você aparece por enquanto. Quem entrar nesta página e escolher um nome aparece no ranking, mesmo sem bonde.":"Ranking compartilhado, atualizado ao vivo."):"Ranking compartilhado indisponível para você. Mostrando só você."}
 function refresh(){if(!$("rk").hidden)renderRank()}
-function tab(n){[1,2,3,4,5].forEach(function(k){$("rk"+k).hidden=n!==k;$("tb"+k).setAttribute("aria-pressed",String(n===k))});$("rkc").hidden=n!==4}
+function tab(n){[1,2,3,4,5].forEach(function(k){$("rk"+k).hidden=n!==k;$("tb"+k).setAttribute("aria-pressed",String(n===k))});$("rkc").hidden=n!==4;$("rkt").hidden=n!==1}
 $("rkme").onclick=function(){$("rk").hidden=true;entry(true)};
 $("tb1").onclick=function(){tab(1)};$("tb2").onclick=function(){tab(2)};$("tb3").onclick=function(){tab(3)};$("tb4").onclick=function(){tab(4)};$("tb5").onclick=function(){tab(5)};
 $("rkb").onclick=function(){renderRank();$("rk").hidden=false};$("rkx").onclick=function(){$("rk").hidden=true};
@@ -402,31 +440,168 @@ window.markFav=function(k){pendM=null;var f=window.FVL[k],o=FAV[k];
 $("mtc").onclick=function(){pendM=null;$("mt").hidden=true};
 $("mtk").onclick=function(){if(pendM){var pm=pendM;pendM=null;$("mt").hidden=true;domMun(pm);return}var k=pend,tomou=!!FAV[k]&&FAV[k]!==uid;$("mt").hidden=true;
  function done(){FAV[k]=uid;saveLocal();LT=Date.now();try{localStorage.setItem("terrT",String(LT))}catch(x){}btn();mk=false;applyAll();window.upTop();writeBonde();refresh();toast("🚩 "+fn(k)+(tomou?" foi tomada pelo bonde ":" agora é do bonde ")+window.BN)}
- if(online)db.doc("favelas/"+k).set({u:uid,at:Date.now()}).then(done,function(){mk=false;toast("Não foi possível marcar. Confira sua internet e as regras do Firestore.")});else done()};
+ function go(){if(online)db.doc("favelas/"+k).set({u:uid,at:Date.now()}).then(done,function(){mk=false;toast("Não foi possível marcar. Confira sua internet e as regras do Firestore.")});else done()}
+ if(tomou)fight(FAV[k],fn(k),go);else go()};
 // municípios
 function munName(id){var m=window.G&&window.G.mun&&window.G.mun(id);return m?m.n+" ("+m.uf+")":"município"}
-function mnbUI(){$("mnb").textContent=mm?"✖️ Cancelar":"🏙️ Dominar município"}
+function mleft(){return Math.max(0,MT+MCD-Date.now())}
+function munSave(){try{localStorage.setItem("munT",String(MT))}catch(x){}}
+function mnbUI(){var l=mleft();$("mnb").textContent=mm?"✖️ Cancelar":l?"⏳ Município em "+fmt(l):"🏙️ Dominar município";$("mnb").style.opacity=l&&!mm?.75:1}
 window.munOn=function(){return mm};
-window.markMun=function(id){var o=MUN[id],nm=munName(id),c=o?MUNTAKE:MUNCUSTO,r="R$ "+c.toLocaleString("pt-BR");
+window.markMun=function(id){var o=MUN[id],nm=munName(id);
  if(o===uid){toast("Esse município já é do seu bonde.");return}
+ if(mleft()){toast("⏳ Você só pode dominar outro município em "+fmt(mleft())+".");return}
  pendM=id;
- if(o){var b=bon(o);$("mtt").textContent="Tomar "+nm+"?";$("mtp").textContent="Hoje ele é do bonde “"+(b&&b.n?b.n:"outro bonde")+"”. Tomar custa "+r+" e ele passa a ser do bonde “"+window.BN+"”.";$("mtk").textContent="Tomar · "+r}
- else{$("mtt").textContent="Dominar "+nm+"?";$("mtp").textContent="Dominar custa "+r+". O município fica na cor do bonde “"+window.BN+"”.";$("mtk").textContent="Dominar · "+r}
+ if(o){var b=bon(o);$("mtt").textContent="Tomar "+nm+"?";$("mtp").textContent="Hoje ele é do bonde “"+(b&&b.n?b.n:"outro bonde")+"”. Tomar é de graça, mas vai ter troca de tiro! Depois você só poderá dominar outro município daqui a 1 dia.";$("mtk").textContent="⚔️ Tomar · grátis"}
+ else{$("mtt").textContent="Dominar "+nm+"?";$("mtp").textContent="Dominar é de graça. O município fica na cor do bonde “"+window.BN+"”. Depois você só poderá dominar outro município daqui a 1 dia.";$("mtk").textContent="Dominar · grátis"}
  $("mt").hidden=false};
-function domMun(id){if(busyM)return;var o=MUN[id],c=o?MUNTAKE:MUNCUSTO,nm=munName(id);
+function domMun(id){if(busyM)return;var o=MUN[id],nm=munName(id);
  if(o===uid)return;
  if(!window.BN){toast("Crie seu bonde primeiro 🔥");return}
- if(!(money>=c)){toast("Faltam R$ "+Math.ceil(c-money).toLocaleString("pt-BR")+" para "+(o?"tomar ":"dominar ")+nm+".");return}
+ if(mleft()){toast("⏳ Você só pode dominar outro município em "+fmt(mleft())+".");return}
  if(!online||!db){toast("Você precisa estar online para dominar município.");return}
  busyM=true;
- db.doc("municipios/"+id).set({u:uid,at:Date.now()}).then(function(){money=Math.max(0,money-c);saveMoney();MUN[id]=uid;mm=false;mnbUI();applyAll();window.upTop();writeBonde();refresh();toast("🏙️ "+nm+(o?" foi tomado pelo bonde ":" agora é do bonde ")+window.BN)},function(){toast("Não foi possível dominar. Confira sua internet e as regras do Firestore.")}).then(function(){busyM=false})}
+ function go(){db.doc("municipios/"+id).set({u:uid,at:Date.now()}).then(function(){MT=Date.now();munSave();MUN[id]=uid;mm=false;mnbUI();applyAll();window.upTop();writeBonde();refresh();toast("🏙️ "+nm+(o?" foi tomado pelo bonde ":" agora é do bonde ")+window.BN)},function(){toast("Não foi possível dominar. Confira sua internet e as regras do Firestore.")}).then(function(){busyM=false})}
+ if(o&&o!==uid)fight(o,nm,go);else go()}
 $("mnb").onclick=function(){if(!window.BN){toast("Crie seu bonde primeiro 🔥");return}
+ if(!mm&&mleft()){toast("⏳ Você só pode dominar outro município em "+fmt(mleft())+".");return}
  mm=!mm;mk=false;btn();mnbUI();
- if(mm)toast("Toque em um município: dominar R$ "+MUNCUSTO.toLocaleString("pt-BR")+" · tomar de outro bonde R$ "+MUNTAKE.toLocaleString("pt-BR"),true);else $("ht").hidden=true};
+ if(mm)toast("Toque em um município: dominar é de graça, tomar de outro bonde também (com troca de tiro). Depois, 1 dia de espera.",true);else $("ht").hidden=true};
+// ===FIGHT-START===
+// animação: bonecos trocando tiro e correndo até o território
+var FTon=false;
+function fight(defU,place,cb){
+ if(FTon){cb();return}
+ var ft=$("ft"),cv=$("fc"),box=$("v"),W=box.clientWidth||360,H=box.clientHeight||440,dpr=Math.min(window.devicePixelRatio||1,2);
+ var A=bon(uid)||{},B=bon(defU)||{},ac=okc(A.c||window.BC),dc=okc(B.c),an=String(A.n||window.BN||"Seu bonde"),dn=String(B.n||"Outro bonde"),ag=AKL>0?"ak":"gl",dg=(+B.ak>0)?"ak":"gl";
+ place=String(place||"território");
+ function cd(p,q){var x=parseInt(p.slice(1),16),y=parseInt(q.slice(1),16);return Math.abs((x>>16)-(y>>16))+Math.abs((x>>8&255)-(y>>8&255))+Math.abs((x&255)-(y&255))}
+ if(cd(ac,dc)<120)dc=cd(ac,"#1c7ed6")<120?"#868e96":"#1c7ed6";
+ FTon=true;ft.hidden=false;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+ var c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);
+ var u=Math.max(.85,Math.min(1.9,Math.min(W/360,H/440)*1.25)),gy=H*.72;
+ var T0=.9,T1=4.3,T2=6.4,T3=9.1,CE=W*1.3,TXw=CE+W*.72,BXw=W*.66;
+ function sm(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+ function lp(a,b,k){return a+(b-a)*k}
+ function rnd(n){var s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)}
+ function camAt(t){return t<T1?0:CE*sm((t-T1)/(T2-T1))}
+ var AT=[0,1,2].map(function(i){return {side:"a",i:i,g:ag,nf:T0+.12*i,n:0,fl:0,fk:0}});
+ var DF=[0,1,2].map(function(i){return {side:"d",i:i,g:dg,nf:T0+.2+.1*i,n:0,fl:0,fk:0}});
+ var SH=AT.concat(DF),bl=[],sp=[],pp=[],cf=[],shake=0,lastPop=0,conf=false,fin=false,raf=0,t0=performance.now(),last=t0;
+ function apos(s,t){var ox=[0,-30,-58][s.i]*u,oy=[0,7,-6][s.i]*u,x;
+  if(t<T1)x=W*.28+W*.06*sm((t-T0)/(T1-T0));
+  else if(t<T2)x=lp(W*.34,W*.4,sm((t-T1)/(T2-T1)));
+  else x=lp(W*.4,W*.62,sm((t-T2)/1));
+  return {x:x+ox,y:gy+14*u+oy}}
+ function fleeT(s){return T1+.2+s.i*.12}
+ function dpos(s,t){var x0=W*[.75,.83,.91][s.i],oy=[0,6,-5][s.i]*u,f=fleeT(s);
+  return {x:t>f?x0+(t-f)*W*.6:x0,y:gy+14*u+oy}}
+ function mz(s,p){var d=s.side==="a"?1:-1,cr=s.side==="d"?10:2;return {x:p.x+d*(s.g==="ak"?30:20)*u,y:p.y+(-39+cr)*u}}
+ function fire(s,p,t){var d=s.side==="a"?1:-1,m=mz(s,p),tx;s.fl=.07;
+  if(s.side==="a")tx=BXw-camAt(t)-6*u;else tx=apos(AT[1],t).x+(Math.random()<.5?12*u:-(40+Math.random()*80)*u);
+  bl.push({x:m.x,y:m.y,vx:d*W*(2.3+Math.random()*.6),d:d,tx:tx,a:s.side==="a"});
+  for(var k=0;k<3;k++)sp.push({x:m.x,y:m.y,vx:d*(60+Math.random()*140),vy:-30-Math.random()*90,l:.18,m:.18,c:"#ffd27a",r:1.7})}
+ function hit(b){for(var k=0;k<7;k++)sp.push({x:b.tx,y:b.y,vx:-b.d*(30+Math.random()*150),vy:-60-Math.random()*160,l:.4,m:.4,c:b.a?"#c9a46a":"#d9d2c6",r:2});
+  if(b.a){shake=Math.min(5,shake+2.2);if(Math.random()<.55)DF[Math.floor(Math.random()*3)].fk=1}
+  else{shake=Math.min(5,shake+1.2);if(Math.random()<.4)AT[Math.floor(Math.random()*3)].fk=1}}
+ function step(t,dt){var i;
+  SH.forEach(function(s){var a=s.side==="a",p=a?apos(s,t):dpos(s,t),on=a?(t>T0&&t<T1+.9):(t>T0+.15&&t<T1);
+   if(on&&t>=s.nf){fire(s,p,t);var ak=s.g==="ak";s.nf=t+(ak?.085:.3)*(.8+Math.random()*.6);if(++s.n%(ak?5:3)===0)s.nf+=.22+Math.random()*.3}
+   s.fl=Math.max(0,s.fl-dt);s.fk=Math.max(0,s.fk-dt*4)});
+  for(i=bl.length-1;i>=0;i--){var b=bl[i];b.x+=b.vx*dt;var re=(b.d>0&&b.x>=b.tx)||(b.d<0&&b.x<=b.tx);
+   if(re){if(b.tx>-20&&b.tx<W+20)hit(b);bl.splice(i,1)}else if(b.x<-40||b.x>W+40)bl.splice(i,1)}
+  for(i=sp.length-1;i>=0;i--){var q=sp[i];q.l-=dt;if(q.l<=0){sp.splice(i,1);continue}q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=500*dt}
+  for(i=cf.length-1;i>=0;i--){var z=cf[i];z.l-=dt;if(z.l<=0){cf.splice(i,1);continue}z.x+=z.vx*dt;z.y+=z.vy*dt;z.vy+=520*dt;z.vx*=Math.pow(.5,dt);z.r+=z.w*dt}
+  if(t>T0+.2&&t<T1&&t-lastPop>.45){lastPop=t;pp.push({x:W*(.3+Math.random()*.4),y:gy-(50+Math.random()*70)*u,t0:t,s:["BANG!","POW!","RATATÁ!","PÁ PÁ!","💥"][Math.floor(Math.random()*5)],r:(Math.random()-.5)*.5})}
+  shake*=Math.pow(.02,dt);
+  if(!conf&&t>=T2+1.6){conf=true;var px=TXw-camAt(t),py=gy+14*u-104*u;for(i=0;i<70;i++)cf.push({x:px,y:py,vx:(Math.random()-.5)*340,vy:-120-Math.random()*320,l:1.6+Math.random()*.9,c:[ac,"#ffffff","#ffd43b",ac][i%4],r:Math.random()*6,w:(Math.random()-.5)*14})}}
+ function gun(hx,hy,g){c.save();c.shadowBlur=0;c.strokeStyle="#161616";c.lineCap="round";
+  if(g==="ak"){c.lineWidth=4.2;c.beginPath();c.moveTo(hx-13,hy+1);c.lineTo(hx+19,hy);c.stroke();c.lineWidth=3.2;c.beginPath();c.moveTo(hx+2,hy+1);c.quadraticCurveTo(hx+5,hy+10,hx-1,hy+12);c.stroke();c.beginPath();c.moveTo(hx-13,hy+1);c.lineTo(hx-19,hy+4);c.stroke()}
+  else{c.lineWidth=4.5;c.beginPath();c.moveTo(hx-2,hy);c.lineTo(hx+10,hy);c.stroke();c.lineWidth=3.4;c.beginPath();c.moveTo(hx,hy+1);c.lineTo(hx-1.5,hy+7);c.stroke()}
+  c.restore()}
+ function flash(x,y){c.save();c.shadowBlur=0;var r=7+Math.random()*4;c.fillStyle="#ffd34d";c.beginPath();for(var i=0;i<10;i++){var an2=i*Math.PI/5,rr2=i%2?r*.45:r;c.lineTo(x+Math.cos(an2)*rr2,y+Math.sin(an2)*rr2)}c.closePath();c.fill();c.fillStyle="#fff";c.beginPath();c.arc(x,y,r*.3,0,6.3);c.fill();c.restore()}
+ function fig(x,y,col,dir,o){
+  c.save();c.translate(x-dir*o.fk*6*u,y);c.scale(dir*u,u);
+  c.fillStyle="rgba(0,0,0,.3)";c.beginPath();c.ellipse(0,1,14,3.4,0,0,6.3);c.fill();
+  c.shadowColor="rgba(0,0,0,.85)";c.shadowBlur=3;
+  var p=o.t*13+o.ph,bob=o.run?Math.abs(Math.sin(p))*2.5:0,cr=o.crouch||0,hipY=-26+cr*.5-bob,shY=-45+cr-bob;
+  c.lineCap="round";c.lineJoin="round";c.strokeStyle=col;c.fillStyle=col;c.lineWidth=5.5;
+  var f1x,f1y,f2x,f2y;
+  if(o.run){f1x=Math.sin(p)*10;f1y=-Math.max(0,-Math.cos(p))*6;f2x=-Math.sin(p)*10;f2y=-Math.max(0,Math.cos(p))*6}else{f1x=8;f1y=0;f2x=-6;f2y=0}
+  c.beginPath();c.moveTo(0,hipY);c.lineTo(f1x,f1y);c.moveTo(0,hipY);c.lineTo(f2x,f2y);c.moveTo(0,hipY);c.lineTo(0,shY);c.stroke();
+  c.beginPath();c.arc(1,shY-10,8,0,6.3);c.fill();
+  c.shadowBlur=0;c.strokeStyle="rgba(0,0,0,.5)";c.lineWidth=3;c.beginPath();c.arc(1,shY-10,8,3.7,5.7);c.stroke();
+  c.shadowBlur=3;c.strokeStyle=col;c.lineWidth=5;
+  if(o.up){var lift=o.celeb?Math.abs(Math.sin(o.t*9))*4:0;c.beginPath();c.moveTo(0,shY+2);c.lineTo(-9,shY-15-lift);c.moveTo(0,shY+2);c.lineTo(9,shY-15-lift);c.stroke()}
+  else{var hx=15-(o.fl>0?3:0),hy=shY+6+(o.aim||0);
+   c.beginPath();c.moveTo(0,shY+2);c.lineTo(hx,hy);c.moveTo(0,shY+2);c.lineTo(hx-7,hy+3);c.stroke();
+   gun(hx,hy,o.g);if(o.fl>0)flash(hx+(o.g==="ak"?20:13),hy)}
+  c.restore()}
+ function hills(par,base,amp,col,seed,cam){c.fillStyle=col;c.beginPath();c.moveTo(-5,gy+2);for(var x=-5;x<=W+5;x+=8){var wx=x+cam*par;c.lineTo(x,base-amp*(.6+Math.sin(wx*.011+seed)*.4+Math.sin(wx*.027+seed*2)*.25))}c.lineTo(W+5,gy+2);c.closePath();c.fill()}
+ function shacks(par,pal,sc,off,by,cam){var w=78*sc,i0=Math.floor(cam*par/w)-1,n=Math.ceil(W/w)+3;
+  for(var i=i0;i<i0+n;i++){var h1=rnd(i+off),h2=rnd(i*3.1+off),bw=(34+h1*30)*sc,bh=(26+h2*46)*sc,x=i*w-cam*par+h1*16*sc;
+   c.fillStyle=pal[((i%pal.length)+pal.length)%pal.length];c.fillRect(x,by-bh,bw,bh);
+   c.fillStyle="rgba(0,0,0,.22)";c.fillRect(x,by-bh,bw,5*sc);
+   c.fillStyle="#3d2824";c.beginPath();c.moveTo(x-3*sc,by-bh);c.lineTo(x+bw*.5,by-bh-(8+h2*8)*sc);c.lineTo(x+bw+3*sc,by-bh);c.closePath();c.fill();
+   c.fillStyle="rgba(255,214,120,.8)";for(var r=0;r*16*sc<bh-16*sc;r++){c.fillRect(x+6*sc,by-bh+9*sc+r*16*sc,7*sc,8*sc);if(bw>46*sc)c.fillRect(x+bw-14*sc,by-bh+9*sc+r*16*sc,7*sc,8*sc)}}}
+ function crate(x,y,w,h){c.fillStyle="#8a5a2b";c.fillRect(x,y,w,h);c.strokeStyle="#4a2f14";c.lineWidth=2;c.strokeRect(x+1,y+1,w-2,h-2);c.beginPath();c.moveTo(x+2,y+2);c.lineTo(x+w-2,y+h-2);c.moveTo(x+w-2,y+2);c.lineTo(x+2,y+h-2);c.stroke()}
+ function barr(x){var y=gy+16*u,w=30*u,h=24*u;crate(x-1.5*w,y-h,w,h);crate(x-.5*w,y-h,w,h);crate(x+.5*w,y-h,w,h);crate(x-w,y-2*h,w,h);crate(x,y-2*h,w,h)}
+ function flag(x,y,col,t){var w=46*u,h=28*u,k=Math.sin(t*7)*3*u;c.fillStyle=col;c.beginPath();c.moveTo(x,y);c.lineTo(x+w*.5,y+k);c.lineTo(x+w,y-k*.5);c.lineTo(x+w,y+h-k*.5);c.lineTo(x+w*.5,y+h+k);c.lineTo(x,y+h);c.closePath();c.fill();c.strokeStyle="rgba(0,0,0,.55)";c.lineWidth=1.5;c.stroke()}
+ function rr(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+ function fit(txt,maxW,px,wt){var w;do{c.font=(wt||800)+" "+px+"px system-ui,sans-serif";w=c.measureText(txt).width;px-=1}while(w>maxW&&px>9);return w}
+ function terr(x,t){var by=gy+14*u;
+  c.fillStyle="#5a4038";c.fillRect(x-130*u,by-60*u,92*u,60*u);c.fillStyle="#3a2a26";c.beginPath();c.moveTo(x-136*u,by-60*u);c.lineTo(x-84*u,by-84*u);c.lineTo(x-32*u,by-60*u);c.closePath();c.fill();
+  c.fillStyle="#2a1e1b";c.fillRect(x-100*u,by-36*u,22*u,36*u);c.fillStyle="rgba(255,214,120,.85)";c.fillRect(x-66*u,by-46*u,18*u,16*u);
+  c.fillStyle="#d8c9a0";rr(x-132*u,by-112*u,96*u,20*u,4*u);c.fill();c.fillStyle="#2a1e1b";c.textAlign="center";c.textBaseline="middle";fit(place,88*u,13*u,800);c.fillText(place,x-84*u,by-102*u);
+  c.fillStyle="#e6e6e6";c.fillRect(x-2*u,by-110*u,4*u,110*u);c.beginPath();c.arc(x,by-112*u,4*u,0,6.3);c.fill();
+  var yt=by-106*u,yl=by-50*u,dp=sm((t-(T2+.15))/.7),da=sm((t-(T2+.9))/.7);
+  if(dp<1)flag(x+2*u,lp(yt,yl,dp),dc,t);
+  if(da>0)flag(x+2*u,lp(yl,yt,da),ac,t)}
+ var FAR=["#3a2a4a","#43304f","#352742"],NEAR=["#6a3d3a","#7b5a3c","#5a4a55","#8a6a48","#4e5a4a"];
+ function draw(t){var cam=camAt(t),i;c.save();c.clearRect(0,0,W,H);
+  if(shake>.2)c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  var g=c.createLinearGradient(0,0,0,gy);g.addColorStop(0,"#1c2b55");g.addColorStop(.6,"#b9567a");g.addColorStop(1,"#f5a860");c.fillStyle=g;c.fillRect(-20,-20,W+40,gy+30);
+  c.fillStyle="#ffe3a8";c.beginPath();c.arc(W*.7-cam*.03,gy-34*u,30*u,0,6.3);c.fill();
+  hills(.1,gy-30*u,18*u,"#6a3f66",1,cam);hills(.2,gy-12*u,13*u,"#4d2f55",4,cam);
+  shacks(.35,FAR,.55*u,0,gy-4*u,cam);shacks(.7,NEAR,u,50,gy+1*u,cam);
+  var gg=c.createLinearGradient(0,gy,0,H);gg.addColorStop(0,"#3b3433");gg.addColorStop(1,"#1d1a1a");c.fillStyle=gg;c.fillRect(-20,gy,W+40,H-gy+20);
+  c.fillStyle="#6b625c";c.fillRect(-20,gy,W+40,8*u);
+  c.fillStyle="rgba(255,255,255,.3)";var dw=40*u,gp=34*u;for(var x=-(cam%(dw+gp));x<W;x+=dw+gp)c.fillRect(x,gy+(H-gy)*.7,dw,4*u);
+  var pw=170*u,p0=Math.floor(cam/pw)-1;for(i=p0;i<p0+Math.ceil(W/pw)+3;i++){var px=i*pw-cam+20;c.fillStyle="#2a2321";c.fillRect(px,gy-100*u,4*u,112*u);c.fillRect(px-14*u,gy-94*u,32*u,3*u);c.strokeStyle="rgba(0,0,0,.45)";c.lineWidth=1.2;c.beginPath();c.moveTo(px,gy-90*u);c.quadraticCurveTo(px+pw/2,gy-76*u,px+pw,gy-90*u);c.stroke()}
+  var tx=TXw-cam;if(tx<W+160)terr(tx,t);
+  DF.forEach(function(s){var p=dpos(s,t),fl=t>fleeT(s);if(p.x>W+40)return;
+   fig(p.x,p.y,dc,fl?1:-1,{t:t,ph:s.i*1.9,run:fl,crouch:fl?0:10,up:fl,g:s.g,fl:s.fl,fk:s.fk,aim:Math.sin(t*5+s.i)*.8});
+   if(fl&&t<fleeT(s)+1){c.font="900 "+(20*u)+"px system-ui";c.textAlign="center";c.textBaseline="middle";c.lineWidth=4;c.strokeStyle="#000";c.strokeText("!",p.x,p.y-76*u);c.fillStyle="#fff";c.fillText("!",p.x,p.y-76*u)}});
+  var bx=BXw-cam;if(bx>-120)barr(bx);
+  AT.slice().sort(function(a,b){return apos(a,t).y-apos(b,t).y}).forEach(function(s){var p=apos(s,t),run=t>T1&&t<T2+1.05,ce=t>=T2+1.6;
+   fig(p.x,p.y-(ce?Math.abs(Math.sin(t*8+s.i))*7*u:0),ac,1,{t:t,ph:s.i*1.7,run:run,crouch:run?0:3,up:ce,celeb:ce,g:s.g,fl:s.fl,fk:s.fk,aim:t<T1?Math.sin(t*6+s.i)*.8:2})});
+  c.save();c.strokeStyle="#fff3b0";c.lineWidth=2;c.shadowColor="#ffd34d";c.shadowBlur=6;bl.forEach(function(b){c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x-b.d*16*u,b.y);c.stroke()});c.restore();
+  sp.forEach(function(q){c.globalAlpha=Math.max(0,q.l/q.m);c.fillStyle=q.c;c.fillRect(q.x,q.y,q.r*1.6,q.r*1.6)});c.globalAlpha=1;
+  cf.forEach(function(z){c.save();c.translate(z.x,z.y);c.rotate(z.r);c.globalAlpha=Math.min(1,z.l*2);c.fillStyle=z.c;c.fillRect(-3,-2,6,4);c.restore()});
+  pp.forEach(function(o){var a=t-o.t0;if(a>.75)return;var s2=.6+.6*Math.min(1,a*7);c.save();c.translate(o.x,o.y-a*18);c.rotate(o.r);c.scale(s2,s2);c.globalAlpha=Math.min(1,(.75-a)*3);c.textAlign="center";c.textBaseline="middle";c.font="900 "+(22*u)+"px system-ui";c.lineWidth=5;c.strokeStyle="#000";c.strokeText(o.s,0,0);c.fillStyle="#ffd43b";c.fillText(o.s,0,0);c.restore()});
+  c.restore();
+  // HUD
+  c.textBaseline="middle";var mw=(W-60)/2;
+  (function(x,y,txt,col,right){c.textAlign="left";var w=fit(txt,mw-20,15,800),pw2=w+20,px2=right?x-pw2:x;rr(px2,y,pw2,28,14);c.fillStyle=col;c.fill();c.strokeStyle="rgba(255,255,255,.75)";c.lineWidth=1.5;c.stroke();c.fillStyle=window.ink(col);c.fillText(txt,px2+10,y+15)})(10,10,an,ac,false);
+  (function(x,y,txt,col,right){c.textAlign="left";var w=fit(txt,mw-20,15,800),pw2=w+20,px2=right?x-pw2:x;rr(px2,y,pw2,28,14);c.fillStyle=col;c.fill();c.strokeStyle="rgba(255,255,255,.75)";c.lineWidth=1.5;c.stroke();c.fillStyle=window.ink(col);c.fillText(txt,px2+10,y+15)})(W-10,10,dn,dc,true);
+  c.textAlign="center";c.font="700 18px system-ui";c.fillStyle="#fff";c.fillText("⚔️",W/2,25);
+  var cap=t<T0?"":t<T1?"🔫 Troca de tiro!":t<T2?"🏃 Avançando até "+place:t<T2+1.6?"🚩 Chegaram em "+place:"✅ "+place+" tomado!";
+  if(cap){var cw=fit(cap,W-40,16,800);rr(W/2-cw/2-14,H-96,cw+28,32,16);c.fillStyle="rgba(0,0,0,.62)";c.fill();c.fillStyle="#fff";c.textAlign="center";c.fillText(cap,W/2,H-80)}
+  if(t<T0+.4){var al=1-sm(t/(T0+.4));c.fillStyle="rgba(8,10,16,"+(.72*al)+")";c.fillRect(0,0,W,H);c.globalAlpha=al;c.textAlign="center";fit("⚔️ ATAQUE!",W-40,36,900);c.lineWidth=6;c.strokeStyle="#000";c.strokeText("⚔️ ATAQUE!",W/2,H*.38);c.fillStyle="#ffd43b";c.fillText("⚔️ ATAQUE!",W/2,H*.38);fit(place,W-40,22,800);c.fillStyle="#fff";c.fillText(place,W/2,H*.38+42);c.globalAlpha=1}
+  if(t>=T2+1.6){var k=Math.min(1,(t-(T2+1.6))/.4),s3=1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2);c.save();c.translate(W/2,H*.3);c.scale(s3,s3);c.textAlign="center";fit("🚩 TERRITÓRIO TOMADO!",W-30,28,900);c.lineWidth=6;c.strokeStyle="#000";c.strokeText("🚩 TERRITÓRIO TOMADO!",0,0);c.fillStyle="#ffd43b";c.fillText("🚩 TERRITÓRIO TOMADO!",0,0);fit(place,W-40,20,800);c.lineWidth=5;c.strokeText(place,0,34);c.fillStyle="#fff";c.fillText(place,0,34);c.restore()}
+ }
+ function end(){if(fin)return;fin=true;cancelAnimationFrame(raf);ft.hidden=true;FTon=false;try{cb()}catch(x){}}
+ $("fs").onclick=end;
+ function frame(now){raf=requestAnimationFrame(frame);var t=(now-t0)/1000,dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+  try{step(t,dt);draw(t)}catch(e){end();return}
+  if(t>T3)end()}
+ raf=requestAnimationFrame(frame)}
+// ===FIGHT-END===
+
 window.onColor=function(){applyAll();writeBonde();window.upTop();refresh()};
 window.onReady=function(){applyAll();window.upTop()};
 setInterval(btn,60000);btn();
-setInterval(function(){var now=Date.now();money+=Math.min(60,(now-lastT)/1000)*(1+rendaPS(RL));lastT=now;window.upTop();refresh()},1000);
+setInterval(function(){var now=Date.now(),dt=Math.min(60,(now-lastT)/1000);lastT=now;money+=dt*ownPS();if(window.BN)BK+=dt*bonPS();window.upTop();refresh()},1000);
 setInterval(saveMoney,5000);setInterval(writeBonde,30000);
 function flush(){saveMoney();writeBonde()}
 window.addEventListener("pagehide",flush);document.addEventListener("visibilitychange",function(){if(document.hidden)flush()});
@@ -471,17 +646,61 @@ $("pnl").onclick=function(){pLead=!pLead;this.setAttribute("aria-pressed",String
 $("pna").onclick=addMem;
 $("pnn").onkeydown=function(ev){if(ev.key==="Enter")$("pnr").focus()};
 $("pnr").onkeydown=function(ev){if(ev.key==="Enter")addMem()};
-// renda do bonde
-function rendaCusto(){return 500*(RL+1)*Math.pow(2,Math.floor(RL/5))}
-function rendaPS(L){return L*Math.pow(2,Math.floor(L/5))}
-function rendaSave(){try{localStorage.setItem("rendaN",String(RL))}catch(x){}}
-function rendaUI(){var on=!!window.BN&&(RU||mine()>0);if(on&&!RU){RU=true;try{localStorage.setItem("rendaOn","1")}catch(x){}}
- $("rdb").hidden=!on;if($("rd").hidden)return;
- $("rdl").textContent="Nível "+RL;var ps=rendaPS(RL),nx=(Math.floor(RL/5)+1)*5;$("rdg").textContent="+R$ "+ps.toLocaleString("pt-BR")+" por segundo do bonde. Total: R$ "+(1+ps).toLocaleString("pt-BR")+"/s. ⚡ A renda dobra no nível "+nx+" (faltam "+(nx-RL)+").";
- var b=$("rde");b.textContent="⬆️ Evoluir · R$ "+rendaCusto().toLocaleString("pt-BR");b.style.opacity=money>=rendaCusto()?1:.6;$("rdq").style.color=okc(window.BC)}
+// renda do bonde e armamentos
+var AKC=5000,GLC=1000,RC=10000,AKG=8,GLG=1,AKMAX=30,GLMAX=30,RMAX=30;
+var SVGAK='<svg viewBox="0 0 120 44" width="88" height="34" aria-hidden="true"><g fill="currentColor"><path d="M3 15l20-3 4 10-19 5z"/><rect x="23" y="12" width="40" height="11" rx="2"/><rect x="62" y="14" width="32" height="6" rx="2"/><rect x="94" y="15" width="22" height="3"/><rect x="108" y="10" width="3" height="5"/><path d="M45 23q4 17 15 17l5-3q-9-3-10-14z"/><path d="M31 23h7l-2 13h-7z"/></g></svg>';
+var SVGGL='<svg viewBox="0 0 80 50" width="62" height="40" aria-hidden="true"><g fill="currentColor"><rect x="6" y="10" width="64" height="13" rx="2.5"/><path d="M14 23h26l3 8H33l-3 15H18l3-15h-7z"/><rect x="66" y="12" width="6" height="4"/><rect x="8" y="7" width="4" height="3"/></g></svg>';
+$("wia").innerHTML=SVGAK;$("wig").innerHTML=SVGGL;
+function ownPS(){return 1+AKL*AKG}
+function bonPS(){return 1+GLL*GLG+RB}
+function R$(n){return "R$ "+Math.floor(n).toLocaleString("pt-BR")}
+function fmtN(n){return n.toLocaleString("pt-BR",{maximumFractionDigits:1})}
+function armSave(){try{localStorage.setItem("rendaN",String(RL));localStorage.setItem("rendaB",String(RB));localStorage.setItem("armAK",String(AKL));localStorage.setItem("armGL",String(GLL))}catch(x){}}
+function rendaSave(){armSave()}
+function armSync(o){if(+o.ak>AKL)AKL=Math.floor(+o.ak);if(+o.gl>GLL)GLL=Math.floor(+o.gl);if(+o.rb>RB)RB=Math.floor(+o.rb);if(+o.bk>BK)BK=+o.bk;if(+o.mt>MT)MT=+o.mt;armSave();saveMoney();munSave();btn();window.upTop()}
+function statsUI(){var s=$("st");if(!s)return;if(!window.BN){s.hidden=true;return}s.hidden=false;
+ $("s1").textContent="💰 Você +R$ "+fmtN(ownPS())+"/s";
+ $("s2").textContent="🏦 Bonde +R$ "+fmtN(bonPS())+"/s";
+ $("s3").textContent="🔫 AK-47 nv "+AKL+" · Glock nv "+GLL}
+function rendaUI(){var on=!!window.BN;if(on&&!RU){RU=true;try{localStorage.setItem("rendaOn","1")}catch(x){}}
+ $("rdb").hidden=!on;$("awb").hidden=!on;
+ if(!$("rd").hidden){
+  $("rdl").textContent="Nível "+RL+(RL>=RMAX?" (máx.)":"");
+  $("rdg").textContent="O caixa rende R$ "+fmtN(bonPS())+" por segundo. Cada evolução custa "+R$(RC)+" e aumenta a renda por segundo de forma aleatória (de +2 a +10).";
+  $("rdc").textContent=R$(BK);
+  var rr=$("rdr");rr.textContent="💰 Resgatar "+R$(BK);rr.style.opacity=BK>=1?1:.55;
+  var b=$("rde");b.textContent=RL>=RMAX?"Nível máximo":"⬆️ Evoluir · "+R$(RC);b.style.opacity=(RL<RMAX&&money>=RC)?1:.6;$("rdq").style.color=okc(window.BC)}
+ if(!$("ar").hidden)armUI()}
+function armUI(){
+ $("wal").textContent="AK-47 · nível "+AKL+(AKL>=AKMAX?" (máx.)":"");
+ $("wag").textContent="Cada nível: +R$ "+AKG+" por segundo para você. Agora: +R$ "+(AKL*AKG)+"/s.";
+ var a=$("wae");a.textContent=AKL>=AKMAX?"Nível máximo":(AKL?"⬆️ Evoluir":"🛒 Comprar")+" · "+R$(AKC);a.style.opacity=(AKL<AKMAX&&money>=AKC)?1:.6;
+ $("wgl").textContent="Glock · nível "+GLL+(GLL>=GLMAX?" (máx.)":"");
+ $("wgg").textContent="Cada nível: +R$ "+GLG+" por segundo no caixa do bonde. Agora: +R$ "+(GLL*GLG)+"/s.";
+ var g=$("wge");g.textContent=GLL>=GLMAX?"Nível máximo":(GLL?"⬆️ Evoluir":"🛒 Comprar")+" · "+R$(GLC);g.style.opacity=(GLL<GLMAX&&money>=GLC)?1:.6}
+function armMsg(s,ok){var m=$("arm");m.style.color=ok?"#2f9e44":"";m.textContent=s}
+function buyArm(k){var ak=k==="ak",c=ak?AKC:GLC,L=ak?AKL:GLL,mx=ak?AKMAX:GLMAX,nm=ak?"AK-47":"Glock";
+ if(L>=mx){armMsg(nm+" já está no nível máximo.");return}
+ if(!window.spend(c)){armMsg("Faltam "+R$(Math.ceil(c-money))+" para "+(L?"evoluir a ":"comprar a ")+nm+".");return}
+ if(ak)AKL++;else GLL++;armSave();
+ armMsg(ak?"🔫 AK-47 nível "+AKL+"! Você ganha +R$ "+AKG+" por segundo a mais.":"🔫 Glock nível "+GLL+"! O caixa do bonde rende +R$ "+GLG+" por segundo a mais.",true);
+ writeBonde();window.upTop();refresh();armUI()}
+$("awb").onclick=function(){armMsg("");$("ar").hidden=false;armUI()};
+$("arx").onclick=function(){$("ar").hidden=true};
+$("wae").onclick=function(){buyArm("ak")};$("wge").onclick=function(){buyArm("gl")};
 $("rdb").onclick=function(){$("rdm").textContent="";$("rd").hidden=false;rendaUI()};
 $("rdx").onclick=function(){$("rd").hidden=true};
-$("rde").onclick=function(){$("rdm").style.color="";var c=rendaCusto();if(!window.spend(c)){$("rdm").textContent="Faltam R$ "+Math.ceil(c-money).toLocaleString("pt-BR")+" para evoluir.";return}RL++;rendaSave();if(RL%5===0){$("rdm").style.color="#2f9e44";$("rdm").textContent="🔥 A renda dobrou!"}else $("rdm").textContent="";writeBonde();window.upTop();refresh()};
+$("rde").onclick=function(){var m=$("rdm");m.style.color="";
+ if(RL>=RMAX){m.textContent="Nível máximo.";return}
+ if(!window.spend(RC)){m.textContent="Faltam "+R$(Math.ceil(RC-money))+" para evoluir.";return}
+ var g=2+Math.floor(Math.random()*9),crit=Math.random()<.1;if(crit)g*=2;
+ RL++;RB+=g;armSave();m.style.color="#2f9e44";m.textContent=(crit?"💥 Sorte grande! ":"")+"A renda do bonde subiu +R$ "+g+" por segundo.";
+ writeBonde();window.upTop();refresh()};
+$("rdr").onclick=function(){var m=$("rdm"),v=Math.floor(BK);m.style.color="";
+ if(v<1){m.textContent="O caixa ainda está vazio. Espere o bonde render.";return}
+ BK-=v;money+=v;saveMoney();m.style.color="#2f9e44";m.textContent="💰 Você resgatou "+R$(v)+" do caixa do bonde.";
+ writeBonde();window.upTop();refresh()};
+
 // admin (só o dono da página)
 function adNum(){var s=$("adv").value.replace(/\D/g,"");return s?Math.min(1e12,parseInt(s,10)):-1}
 function adMsg(s){$("ade").textContent=s;$("adp").textContent="Seu dinheiro: R$ "+Math.floor(money).toLocaleString("pt-BR")}
@@ -494,6 +713,13 @@ document.querySelectorAll(".ak").forEach(function(b){b.onclick=function(){adGive
 (async function(){try{var cl=window.claude;if(!cl||!cl.use)return;var u=await cl.use("user");if(!u)return;if(await u.isOwner()){ISADM=true;$("adb").hidden=false;refresh();admList()}}catch(x){}})();
 // conta: nome + e-mail + senha (Firebase Authentication). Quem já jogava mantém o mesmo ID.
 var EMRE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,emMode="new";
+function fbMsg(){var c=window.FBERR||"";
+ if(location.protocol==="file:")return "Abra o jogo pelo endereço hospedado (https), não pelo arquivo salvo no aparelho: o login do Firebase não funciona com arquivo local.";
+ if(typeof firebase==="undefined")return "O Firebase não carregou (internet bloqueando gstatic.com). Recarregue a página.";
+ if(c==="auth/unauthorized-domain")return "Este endereço não está autorizado no Firebase. Em Authentication > Settings > Authorized domains, adicione o domínio onde o jogo está hospedado.";
+ if(c==="auth/operation-not-allowed"||c==="auth/admin-restricted-operation")return "O login anônimo está desativado. Em Authentication > Sign-in method, ative Anonymous.";
+ if(c==="auth/network-request-failed")return "Sem internet agora. Tente de novo.";
+ return "Sem conexão com o Firebase"+(c?" ("+c+")":"")+". Recarregue a página e tente de novo."}
 function aerr(e){var c=(e&&e.code)||"";
  if(c==="auth/email-already-in-use")return "Esse e-mail já tem conta. Toque em “Já tenho conta” para entrar.";
  if(c==="auth/provider-already-linked"||c==="auth/credential-already-in-use")return "Este aparelho já está em uma conta. Toque em “Já tenho conta” para entrar.";
@@ -526,13 +752,13 @@ function entrySave(){var er=$("ene"),k=$("enk"),A=window.FBAUTH,v=$("enn").value
  if(em.length>80||!EMRE.test(em)){er.textContent="Escreva um e-mail válido, como nome@email.com.";return}
  if(!pw){er.textContent="Escreva a senha.";return}
  if(emMode==="new"&&pw.length<6){er.textContent="A senha precisa ter pelo menos 6 caracteres.";return}
- if(!A||!A.currentUser){er.textContent="Sem conexão com o Firebase. Recarregue a página e tente de novo.";return}
+ if(!A||!A.currentUser){er.textContent=fbMsg();return}
  k.disabled=true;er.textContent=emMode==="login"?"Entrando…":"Salvando…";
  if(emMode==="login"){restoring=true;
   A.signInWithEmailAndPassword(em,pw).then(function(c){return firebase.firestore().doc("contas/"+c.user.uid).get().then(function(sn){return sn.exists?sn.data():null},function(){return null}).then(function(d){
     var nm=String((d&&d.n)||em.split("@")[0]).slice(0,20);
     try{localStorage.setItem("bondeApelido",nm);localStorage.setItem("bondeEmail",em);localStorage.setItem("contaOk","1");
-     ["dinheiro","rendaN","rendaOn","bonde","bondeCor","bondeMem","terrT","terr3","terr4"].forEach(function(x){localStorage.removeItem(x)})}catch(x){}
+     ["dinheiro","rendaN","rendaOn","rendaB","caixaB","armAK","armGL","munT","bonde","bondeCor","bondeMem","terrT","terr3","terr4"].forEach(function(x){localStorage.removeItem(x)})}catch(x){}
     location.reload()})}).catch(function(e){restoring=false;k.disabled=false;er.textContent=aerr(e)});return}
  A.currentUser.linkWithCredential(firebase.auth.EmailAuthProvider.credential(em,pw)).then(function(){
   return firebase.firestore().doc("contas/"+A.currentUser.uid).set({n:v,e:em,at:Date.now()}).then(function(){return "ok"},function(){return "off"})}).then(function(st){entryDone(v,em,st)},function(e){k.disabled=false;er.textContent=aerr(e)})}
@@ -551,7 +777,7 @@ if(!window.BA||!window.BE)entry(false);
   applyAll();window.upTop();refresh()},function(){});
  d.collection("ocultos").onSnapshot(function(sn){var m={};sn.docs.forEach(function(x){var v=x.data();m[x.id]=String((v&&v.n)||"?")});HID=m;refresh();if(ISADM)admList()},function(){});
  d.collection("municipios").onSnapshot(function(sn){var m={};sn.docs.forEach(function(x){var v=x.data();if(v&&v.u)m[x.id]=String(v.u)});MUN=m;applyAll();window.upTop();refresh()},function(){});
- d.collection("bondes").onSnapshot(function(sn){var m={};sn.docs.forEach(function(x){m[x.id]=x.data()});BON=m;var o=m[uid];if(o&&!gotMem&&!sn.metadata.fromCache){gotMem=true;if(o.n&&!window.BN&&window.setBonde)window.setBonde(o.n,o.c);if(+o.r>RL){RL=Math.floor(+o.r);rendaSave();rendaUI()}if(!MEM.length&&Array.isArray(o.m)&&o.m.length){MEM=clean(o.m);memLocal();renderPanel()}}if(o&&!gotMoney){gotMoney=true;if((+o.d||0)>money)money=+o.d}
+ d.collection("bondes").onSnapshot(function(sn){var m={};sn.docs.forEach(function(x){m[x.id]=x.data()});BON=m;var o=m[uid];if(o&&!gotMem&&!sn.metadata.fromCache){gotMem=true;if(o.n&&!window.BN&&window.setBonde)window.setBonde(o.n,o.c);if(+o.r>RL){RL=Math.floor(+o.r);rendaSave();rendaUI()}if(!MEM.length&&Array.isArray(o.m)&&o.m.length){MEM=clean(o.m);memLocal();renderPanel()}}if(o&&!gotMoney){gotMoney=true;if((+o.d||0)>money)money=+o.d}if(o&&!gotArm&&!sn.metadata.fromCache){gotArm=true;armSync(o)}
   if(!bonReady&&!sn.metadata.fromCache){bonReady=true;writeBonde()}applyAll();window.upTop();refresh()},function(){});
 }catch(x){}})();
 window.upTop()})();
