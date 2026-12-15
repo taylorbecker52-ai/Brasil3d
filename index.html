@@ -161,7 +161,7 @@ small{color:var(--mut);font-size:11.5px}
  </div>
  <div class="info glass"><b id="n">Escolha um estado</b><span id="c">26 estados + Distrito Federal</span></div>
  <div class="ver">versão 9</div>
- <div class="cr" id="sat-cr"><b id="sat-st" style="display:block;color:#fff;font-size:11px;margin-bottom:2px"></b>Imagens: Esri, Maxar, Earthstar Geographics, USDA FSA, USGS, AeroGRID, IGN e a comunidade de usuários GIS · Relevo: Mapzen e AWS Terrain Tiles · Prédios: © colaboradores do OpenStreetMap (ODbL)</div>
+ <div class="cr" id="sat-cr"><b id="sat-st" style="display:block;color:#fff;font-size:11px;margin-bottom:2px"></b>Imagens: Esri, Maxar, Earthstar Geographics, USDA FSA, USGS, AeroGRID, IGN e a comunidade de usuários GIS · Relevo: Mapzen e AWS Terrain Tiles · Prédios: © colaboradores do OpenStreetMap (ODbL)<span id="sat-ex"></span></div>
  <nav id="dock" class="glass">
   <button id="bpn" type="button" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500a6.500 6.500 0 0 1 3.500 5.500"/></svg><span class="l">Bonde</span></button>
   <button id="bd" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.500-3.200 7.600-8 9-4.800-1.400-8-4.500-8-9V6zM12 8.500v7M8.500 12h7"/></svg><span class="l">Criar bonde</span></button>
@@ -229,6 +229,11 @@ var ADMIN_UIDS=["R8r1AAWf1Fge4diE2tYY2aBwLPt1","vdHMqWdci2eeS52t9ipszoFLfT93","h
 // Imagens: Esri World Imagery (tiles). Para uso em produção, crie uma chave gratuita em developers.arcgis.com
 // (ArcGIS Location Platform) e cole aqui; sem chave usa o servidor público com a atribuição obrigatória.
 var SAT_KEY="",SAT_MAXZ=18,SAT_RELIEF=3;
+// SAT_KEY = chave Esri (ArcGIS Location Platform). Opcionais: chaves Mapbox e MapTiler, usadas como reserva automática.
+// SAT_ORDER define a ordem de tentativa; provedores sem chave (exceto esri) são ignorados.
+var SAT_MAPBOX="",SAT_MAPTILER="",SAT_ORDER=["esri","mapbox","maptiler"];
+// SAT_CACHE: guarda as imagens no aparelho por até 30 dias (precisa de https). Coloque false se os termos do provedor não permitirem.
+var SAT_CACHE=true;
 var X=function(o){return (o+74)*13-260},Y=function(a){return (6-a)*13-260};
 var D=[
 ["AC","Acre","Rio Branco",-67.8,-9.97,"N","-73.2,-7.3 -70.0,-7.1 -67.7,-8.0 -66.6,-9.4 -66.8,-9.8 -68.6,-11.0 -70.6,-11.0 -72.9,-9.5 -73.6,-9.0 -73.6,-7.9"],
@@ -561,6 +566,16 @@ var SAT=(function(){
  function urlS(z,x,y){return SAT_KEY?"https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/"+z+"/"+y+"/"+x+"?token="+encodeURIComponent(SAT_KEY):"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/"+z+"/"+y+"/"+x}
  function urlR(z,x,y){return SAT_KEY?"https://ibasemaps-api.arcgis.com/arcgis/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/"+z+"/"+y+"/"+x+"?token="+encodeURIComponent(SAT_KEY):"https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/"+z+"/"+y+"/"+x}
  function urlE(z,x,y){return "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/"+z+"/"+x+"/"+y+".png"}
+ // ---- provedores, cache persistente e reserva ----
+ var hits=0,CC=null;try{if(SAT_CACHE&&window.caches&&window.isSecureContext)CC=caches.open("brasil3d-sat-v1")}catch(x){CC=null}
+ function provs(){return SAT_ORDER.filter(function(p){return p==="esri"||(p==="mapbox"&&SAT_MAPBOX)||(p==="maptiler"&&SAT_MAPTILER)})}
+ function pname(){var p=provs()[0]||"esri";return p==="esri"?"Esri":p==="mapbox"?"Mapbox":"MapTiler"}
+ function urlP(p,z,x,y){return p==="mapbox"?"https://api.mapbox.com/v4/mapbox.satellite/"+z+"/"+x+"/"+y+".jpg90?access_token="+encodeURIComponent(SAT_MAPBOX):p==="maptiler"?"https://api.maptiler.com/tiles/satellite-v2/"+z+"/"+x+"/"+y+".jpg?key="+encodeURIComponent(SAT_MAPTILER):urlS(z,x,y)}
+ function credEx(){var ex=document.getElementById("sat-ex");if(!ex)return;var P=provs();ex.textContent=(P.indexOf("mapbox")>=0?" · © Mapbox © Maxar":"")+(P.indexOf("maptiler")>=0?" · © MapTiler © Maxar":"")}
+ function cget(k){return CC?CC.then(function(c){return c.match(k)}).then(function(r){if(!r||Date.now()-(+r.headers.get("x-t")||0)>2592e6)return null;return r.blob()}).catch(function(){return null}):Promise.resolve(null)}
+ function cput(k,b){if(CC)CC.then(function(c){return c.put(k,new Response(b,{headers:{"x-t":String(Date.now())}}))}).catch(function(){})}
+ function cprune(){if(CC)CC.then(function(c){return c.keys().then(function(ks){if(ks.length>2500)return Promise.all(ks.slice(0,ks.length-2000).map(function(r){return c.delete(r)}))})}).catch(function(){})}
+ cprune();
  // ---- relevo ----
  function elPump(){while(elAct<4&&ELQ.length){var e=ELQ.shift();elAct++;(function(e){var im=new Image();im.crossOrigin="anonymous";
   im.onload=function(){try{var c=document.createElement("canvas");c.width=c.height=256;var g=c.getContext("2d");g.drawImage(im,0,0,256,256);var p=g.getImageData(0,0,256,256).data,d=new Int16Array(65536);
@@ -599,11 +614,18 @@ var SAT=(function(){
   e.mesh=new THREE.Mesh(geo(e),m);e.mesh.visible=false;e.mesh.renderOrder=e.l==="r"?2:0;e.mesh.matrixAutoUpdate=false;grp.add(e.mesh);
   e.ez=Math.min(e.z,11);var s=PW(2,e.z-e.ez);e.ex=Math.floor(e.x/s);e.ey=Math.floor(e.y/s);e.ek=e.ez+"/"+e.ex+"/"+e.ey;
   elLoad(e.ez,e.ex,e.ey,function(){setH(e)});setH(e)}
- function startLoad(e){e.st=1;act++;var im=new Image();im.crossOrigin="anonymous";
-  im.onload=function(){act--;if(e.dead){pump();return}var t=new THREE.Texture(im);t.anisotropy=ANI;t.needsUpdate=true;e.tex=t;e.st=2;okAny=true;build(e);dirty=true;pump()};
-  im.onerror=function(){act--;e.st=3;errs++;if(errs>=8&&!okAny&&!warned){warned=true;if(window.toastMsg)window.toastMsg("🛰️ Não consegui baixar as imagens de satélite. Confira a internet.")}pump()};
-  im.src=e.l==="s"?urlS(e.z,e.x,e.y):urlR(e.z,e.x,e.y)}
- function pump(){while(act<CONC){var b=null,k;for(k in C){var e=C[k];if(e.st===0&&e.use===frame&&(!b||e.pri<b.pri))b=e}if(!b)return;startLoad(b)}}
+ function startLoad(e){e.st=1;act++;var P=e.l==="s"?provs():["esri"],pi=0;
+  function done(im){act--;if(e.dead){pump();return}var t=new THREE.Texture(im);t.anisotropy=ANI;t.needsUpdate=true;e.tex=t;e.st=2;okAny=true;build(e);dirty=true;pump()}
+  function toImg(b,fromCache){var u=URL.createObjectURL(b),im=new Image();im.onload=function(){URL.revokeObjectURL(u);if(fromCache)hits++;done(im)};im.onerror=function(){URL.revokeObjectURL(u);pi++;go()};im.src=u}
+  function fail(){act--;e.st=3;e.tr=(e.tr||0)+1;errs++;e.retry=e.tr<6?Date.now()+Math.min(60000,2000*Math.pow(2,e.tr)):1e15;
+   if(e.tr<6)setTimeout(function(){if(!e.dead){dirty=true;lastT=0}},Math.min(60000,2000*Math.pow(2,e.tr))+80);
+   if(errs>=8&&!okAny&&!warned){warned=true;if(window.toastMsg)window.toastMsg("🛰️ Sem imagens de satélite agora. Mostrando o mapa desenhado e tentando de novo sozinho.")}pump()}
+  function go(){if(pi>=P.length){fail();return}var u=e.l==="s"?urlP(P[pi],e.z,e.x,e.y):urlR(e.z,e.x,e.y),k=u.split("?")[0];
+   cget(k).then(function(b){if(b){toImg(b,true);return}
+    var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},12000);
+    fetch(u,ac?{signal:ac.signal}:{}).then(function(r){clearTimeout(tm);if(!r.ok)throw 0;return r.blob()}).then(function(b2){if(!b2||b2.size<300||b2.type.indexOf("image")!==0)throw 0;cput(k,b2);toImg(b2,false)}).catch(function(){clearTimeout(tm);pi++;go()})})}
+  go()}
+ function pump(){var now=Date.now();while(act<CONC){var b=null,k;for(k in C){var e=C[k];if((e.st===0||(e.st===3&&e.retry<now))&&e.use===frame&&(!b||e.pri<b.pri))b=e}if(!b)return;startLoad(b)}}
  function drop(e){e.dead=true;if(e.mesh){grp.remove(e.mesh);e.mesh.geometry.dispose();e.mesh.material.dispose()}if(e.tex)e.tex.dispose();delete C[e.k]}
  // ---- escolha dos tiles visíveis ----
  var v3=new THREE.Vector3();
@@ -637,40 +659,121 @@ var SAT=(function(){
  // ---- prédios e casas reais em 3D (OpenStreetMap, via Overpass) ----
  var BON_=true;try{BON_=localStorage.getItem("satPred")!=="0"}catch(x){}
  var bg=new THREE.Group();sc.add(bg);var CS=.01,cells={},bAct=0,bCount=0,bErr=0,BEP=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"],
-  BPAL=[0xdcd3c6,0xcdbcab,0xbb6a50,0xaaa59c,0xe6dccb,0xc99476,0xb9b4aa,0x9fabb6,0xd1a98a],bmat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
- function mkB(els){var P=[],C=[],cnt=0,i,j;
-  els.forEach(function(w){if(w.type!=="way"||!w.geometry||w.geometry.length<4)return;var pts=w.geometry.map(function(g){return [X(g.lon),Y(g.lat)]});
-   if(pts[0][0]===pts[pts.length-1][0]&&pts[0][1]===pts[pts.length-1][1])pts.pop();if(pts.length<3)return;
-   var tg=w.tags||{},h=parseFloat(tg.height)||(parseFloat(tg["building:levels"])||0)*3||(3.2+(w.id%7)*.25);h=Math.max(2.8,Math.min(250,h));
-   var cx=0,cz=0;pts.forEach(function(p){cx+=p[0];cz+=p[1]});cx/=pts.length;cz/=pts.length;
-   var y0=BY+elevAt(cx,cz)*K-.0006,y1=y0+h*K+.0006,rc=new THREE.Color(BPAL[w.id%BPAL.length]),wc=rc.clone().multiplyScalar(.82);
-   function tri(a,b,c,col){P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);for(var q=0;q<3;q++)C.push(col.r,col.g,col.b)}
-   var ids=THREE.ShapeUtils.triangulateShape(pts.map(function(p){return new THREE.Vector2(p[0],p[1])}),[]);
-   ids.forEach(function(t){tri([pts[t[0]][0],y1,pts[t[0]][1]],[pts[t[1]][0],y1,pts[t[1]][1]],[pts[t[2]][0],y1,pts[t[2]][1]],rc)});
-   for(i=0;i<pts.length;i++){var a=pts[i],b=pts[(i+1)%pts.length];tri([a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],wc);tri([a[0],y0,a[1]],[b[0],y1,b[1]],[a[0],y1,a[1]],wc)}
-   cnt++});
-  if(!cnt)return {m:null,n:0};
-  var g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(P),3));g.setAttribute("color",new THREE.BufferAttribute(new Float32Array(C),3));g.computeVertexNormals();g.computeBoundingSphere();
-  return {m:new THREE.Mesh(g,bmat),n:cnt}}
- function bReq(c){c.st=1;bAct++;var s=c.j*CS,w=c.i*CS,q='[out:json][timeout:25];way["building"]('+s+','+w+','+(s+CS)+','+(w+CS)+');out geom 6000;';
-  fetch(BEP[c.tr%BEP.length],{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"}}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(js){
-   var o=mkB(js.elements||[]);if(o.m){c.mesh=o.m;c.mesh.visible=false;bg.add(c.mesh)}c.n=o.n;bCount+=o.n;c.st=2;bAct--;dirty=true},function(){c.st=3;c.tr++;c.at=Date.now()+(c.tr<3?15000:1e9);bErr++;bAct--})}
- function bUpd(dist){bg.visible=SATON&&BON_&&drawn>0&&dist<.45;if(!bg.visible)return;
+  BPAL=0;
+ // ---- construções 3D (OpenStreetMap): estilos, texturas, ruas, pontes; carregadas só perto da câmera ----
+ var LOW=/Android/i.test(navigator.userAgent)||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4,CMAX=LOW?14:40,MU8=1/8540,HK=1.8/8540,V2=THREE.Vector2;
+ function T(f){var c=document.createElement("canvas");c.width=128;c.height=96;var g=c.getContext("2d");f(g,128,96);var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(4,ANI);return t}
+ function wl(g,w,h,b){g.fillStyle=b||"#f1ede4";g.fillRect(0,0,w,h);for(var i=0;i<240;i++){g.fillStyle="rgba("+(i%2?"90,80,60":"255,255,255")+","+Math.random()*.08+")";g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*3,1+Math.random()*3)}var s=g.createLinearGradient(0,h*.7,0,h);s.addColorStop(0,"rgba(60,50,35,0)");s.addColorStop(1,"rgba(60,50,35,.18)");g.fillStyle=s;g.fillRect(0,h*.7,w,h*.3)}
+ function wd(g,x,y,w,h,gr){g.fillStyle="#f8f8f4";g.fillRect(x-3,y-3,w+6,h+6);var s=g.createLinearGradient(x,y,x+w,y+h);s.addColorStop(0,"#86a6ba");s.addColorStop(.5,"#2d4558");s.addColorStop(1,"#40607a");g.fillStyle=s;g.fillRect(x,y,w,h);g.fillStyle="#f8f8f4";g.fillRect(x+w/2-1,y,2,h);if(gr){g.fillStyle="rgba(25,25,25,.85)";for(var i=1;i<4;i++)g.fillRect(x,y+h*i/4-1,w,2)}g.fillStyle="rgba(0,0,0,.2)";g.fillRect(x-3,y+h+3,w+6,3)}
+ var TD={
+  ru:function(g,w,h){wl(g,w,h);wd(g,46,20,38,42,1)},
+  rg:function(g,w,h){wl(g,w,h);wd(g,12,26,32,34,1);g.fillStyle="#6b4a2f";g.fillRect(72,18,30,h-18);g.fillStyle="#3b2a1b";g.fillRect(76,22,22,26);g.fillStyle="#d8b04a";g.fillRect(96,56,3,4)},
+  rr:function(g,w,h){wl(g,w,h);g.fillStyle="#8a9095";g.fillRect(12,14,104,h-14);g.fillStyle="rgba(0,0,0,.25)";for(var i=0;i<8;i++)g.fillRect(12,14+i*10,104,2)},
+  au:function(g,w,h){wl(g,w,h,"#ece8df");wd(g,10,22,34,38);wd(g,72,22,34,38);g.fillStyle="#d9d9d4";g.fillRect(0,h-12,w,7);g.fillStyle="rgba(40,40,40,.7)";for(var i=0;i<12;i++)g.fillRect(4+i*10,h-30,2,19)},
+  ag:function(g,w,h){wl(g,w,h,"#dcd7cb");g.fillStyle="#26394a";g.fillRect(26,12,76,h-12);g.fillStyle="rgba(255,255,255,.22)";g.fillRect(30,16,30,h-16);g.fillStyle="#cfcfcf";g.fillRect(63,12,2,h-12)},
+  cu:function(g,w,h){var s=g.createLinearGradient(0,0,w,h);s.addColorStop(0,"#8fb2c8");s.addColorStop(1,"#3f6680");g.fillStyle=s;g.fillRect(0,0,w,h);g.fillStyle="#d9dde0";for(var i=0;i<=w;i+=32)g.fillRect(i,0,3,h);g.fillRect(0,h-16,w,16);g.fillStyle="rgba(255,255,255,.15)";g.fillRect(8,8,16,40)},
+  cg:function(g,w,h){wl(g,w,h,"#e0ddd5");g.fillStyle="#c23b2a";g.fillRect(0,2,w,14);g.fillStyle="#23384a";g.fillRect(8,24,w-16,h-24);g.fillStyle="rgba(255,255,255,.2)";g.fillRect(12,28,40,h-28);g.fillStyle="#ddd";g.fillRect(62,24,3,h-24)},
+  pu:function(g,w,h){wl(g,w,h,"#f5f2ea");for(var i=0;i<3;i++)wd(g,8+i*40,26,30,28)},
+  pg:function(g,w,h){wl(g,w,h,"#f5f2ea");g.fillStyle="#2c4256";g.fillRect(38,14,52,h-14);g.fillStyle="#ddd";g.fillRect(63,14,2,h-14);wd(g,8,30,20,26);wd(g,100,30,20,26)},
+  mk:function(g,w,h){wl(g,w,h,"#f4f4f0");g.fillStyle="#d92d20";g.fillRect(0,4,w,20);g.fillStyle="#fff";g.fillRect(8,10,40,8);g.fillStyle="#23384a";g.fillRect(8,36,w-16,h-36);g.fillStyle="rgba(255,255,255,.2)";g.fillRect(12,40,44,h-40)},
+  tile:function(g,w,h){g.fillStyle="#b9582f";g.fillRect(0,0,w,h);for(var y=0;y<h;y+=8){g.fillStyle="rgba(60,20,10,.35)";g.fillRect(0,y,w,2);for(var x=(y/8%2)*8;x<w;x+=16){g.fillStyle="rgba(255,190,150,"+Math.random()*.18+")";g.fillRect(x,y+2,14,5)}}},
+  fib:function(g,w,h){g.fillStyle="#a9adae";g.fillRect(0,0,w,h);for(var x=0;x<w;x+=10){g.fillStyle="rgba(0,0,0,.18)";g.fillRect(x,0,3,h);g.fillStyle="rgba(255,255,255,.14)";g.fillRect(x+3,0,2,h)}},
+  flat:function(g,w,h){g.fillStyle="#9b9b96";g.fillRect(0,0,w,h);for(var i=0;i<300;i++){g.fillStyle="rgba("+(i%2?"0,0,0":"255,255,255")+","+Math.random()*.1+")";g.fillRect(Math.random()*w,Math.random()*h,2,2)}},
+  pav:function(g,w,h){g.fillStyle="#bdbab2";g.fillRect(0,0,w,h);g.fillStyle="rgba(0,0,0,.2)";for(var i=0;i<w;i+=32)g.fillRect(i,0,2,h);for(var j=0;j<h;j+=32)g.fillRect(0,j,w,2)},
+  asp:function(g,w,h){g.fillStyle="#4b4d51";g.fillRect(0,0,w,h);for(var i=0;i<300;i++){g.fillStyle="rgba(255,255,255,"+Math.random()*.08+")";g.fillRect(Math.random()*w,Math.random()*h,2,2)}g.fillStyle="rgba(255,255,255,.7)";g.fillRect(0,0,3,h);g.fillRect(w-3,0,3,h)},
+  mur:function(g,w,h){wl(g,w,h,"#e8e3d6");g.fillStyle="rgba(0,0,0,.12)";g.fillRect(0,0,w,6);g.fillStyle="#f4f1ea";g.fillRect(0,0,w,3)},
+  con:function(g,w,h){g.fillStyle="#a9a9a4";g.fillRect(0,0,w,h);for(var i=0;i<260;i++){g.fillStyle="rgba(0,0,0,"+Math.random()*.1+")";g.fillRect(Math.random()*w,Math.random()*h,2,2)}}
+ },MI={},ML=[];
+ Object.keys(TD).forEach(function(k,i){MI[k]=i;var m=new THREE.MeshLambertMaterial({map:T(TD[k]),vertexColors:true,side:THREE.DoubleSide});if(k==="pav"||k==="asp"){m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-2}ML.push(m)});
+ var PC=["#f4efe6","#e8d9b5","#f0d98a","#c9dfe8","#d7e6c8","#f0c9c1","#e3ae8e","#d0d0cc","#b8d0e2","#ead6e8","#ffffff"],CC2=["#e8e8ea","#cfd8de","#dcd2c4","#f2f2f2"],kc=function(h){return new THREE.Color(h)};
+ function pk(a,r){return kc(a[Math.min(a.length-1,Math.floor(r*a.length))])}
+ function Q(A,m,a,b,c,d,uv,co){var s=A[m],V6=[a,b,c,a,c,d],U6=[0,0,uv[0],0,uv[0],uv[1],0,0,uv[0],uv[1],0,uv[1]],i;for(i=0;i<6;i++){s.p.push(V6[i][0],V6[i][1],V6[i][2]);s.u.push(U6[i*2],U6[i*2+1]);s.c.push(co.r,co.g,co.b)}A.ok=1}
+ function TR(A,m,a,b,c,uv,co){var s=A[m],V3=[a,b,c],i;for(i=0;i<3;i++){s.p.push(V3[i][0],V3[i][1],V3[i][2]);s.u.push(uv[i*2],uv[i*2+1]);s.c.push(co.r,co.g,co.b)}A.ok=1}
+ function FP(A,m,pts,y,co,sc){THREE.ShapeUtils.triangulateShape(pts.map(function(p){return new V2(p[0],p[1])}),[]).forEach(function(t){var q=t.map(function(i){return pts[i]});TR(A,m,[q[0][0],y,q[0][1]],[q[1][0],y,q[1][1]],[q[2][0],y,q[2][1]],[q[0][0]*sc,q[0][1]*sc,q[1][0]*sc,q[1][1]*sc,q[2][0]*sc,q[2][1]*sc],co)})}
+ function BX(A,mw,mt,cx,cz,w,d,an,y0,y1,co){var ca=Math.cos(an),sa=Math.sin(an),hw=w*MU8/2,hd=d*MU8/2,P=[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(function(p){return [cx+p[0]*ca-p[1]*sa,cz+p[0]*sa+p[1]*ca]}),i;
+  for(i=0;i<4;i++){var a=P[i],b=P[(i+1)%4];Q(A,mw,[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]],[1,1],co)}
+  Q(A,mt,[P[0][0],y1,P[0][1]],[P[1][0],y1,P[1][1]],[P[2][0],y1,P[2][1]],[P[3][0],y1,P[3][1]],[1,1],co)}
+ function road(tg,g,A,rn){var hw=({motorway:9,trunk:8,primary:7,secondary:6,tertiary:5,unclassified:4,residential:4,living_street:3.5,service:2.8})[tg.highway]||4,br=tg.bridge&&tg.bridge!=="no",P=g.map(function(q){return [X(q.lon),Y(q.lat)]}),n=P.length,E=P.map(function(p){return BY+elevAt(p[0],p[1])*K}),tl=0,L=[0],i;
+  if(n<2||n>120)return;for(i=1;i<n;i++){tl+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);L.push(tl)}
+  var h=hw*MU8,sw=1.7*MU8,wh=kc("#ffffff"),cc=kc("#c9c6bd"),cn=kc("#b8b8b3"),tb=!br&&hw<=6&&tg.highway!=="service";
+  for(i=1;i<n;i++){var a=P[i-1],c=P[i],dx=c[0]-a[0],dz=c[1]-a[1],ln=Math.hypot(dx,dz);if(ln<1e-7)continue;var nx=-dz/ln,nz=dx/ln,lm=ln*8540;
+   if(br){var ya=E[0]+(E[n-1]-E[0])*L[i-1]/tl+.0007,yb=E[0]+(E[n-1]-E[0])*L[i]/tl+.0007,th=.0005,ph=.9*HK;
+    Q(A,MI.asp,[a[0]+nx*h,ya,a[1]+nz*h],[c[0]+nx*h,yb,c[1]+nz*h],[c[0]-nx*h,yb,c[1]-nz*h],[a[0]-nx*h,ya,a[1]-nz*h],[lm/6,2],wh);
+    [1,-1].forEach(function(s){var ax=a[0]+nx*h*s,az=a[1]+nz*h*s,bx=c[0]+nx*h*s,bz=c[1]+nz*h*s;Q(A,MI.con,[ax,ya-th,az],[bx,yb-th,bz],[bx,yb,bz],[ax,ya,az],[lm/4,1],cn);Q(A,MI.con,[ax,ya,az],[bx,yb,bz],[bx,yb+ph,bz],[ax,ya+ph,az],[lm/3,1],cn)});
+    if(!LOW&&yb-th-E[i]>.0012)BX(A,MI.con,MI.con,c[0],c[1],1.6,hw*1.4,Math.atan2(dz,dx),E[i]-.0003,yb-th,cn)}
+   else if(tb)[1,-1].forEach(function(s){var ax=a[0]+nx*h*s,az=a[1]+nz*h*s,bx=c[0]+nx*h*s,bz=c[1]+nz*h*s,ox=nx*sw*s,oz=nz*sw*s;Q(A,MI.pav,[ax,E[i-1]+.00013,az],[bx,E[i]+.00013,bz],[bx+ox,E[i]+.00013,bz+oz],[ax+ox,E[i-1]+.00013,az+oz],[lm/2,1],cc)})}}
+ function bar(tg,g,A,rn){var P=g.map(function(q){return [X(q.lon),Y(q.lat)]}),n=P.length,gt=tg.barrier==="gate",hm=gt?2.2:tg.barrier==="fence"?1.5:2.2,co=gt?kc("#2b2f33"):tg.barrier==="fence"?kc("#8a9a8a"):pk(PC,rn(30)),i;
+  if(n<2||n>80)return;for(i=1;i<n;i++){var a=P[i-1],c=P[i],lm=Math.hypot(c[0]-a[0],c[1]-a[1])*8540;if(lm<.8)continue;var ea=BY+elevAt(a[0],a[1])*K,ec=BY+elevAt(c[0],c[1])*K,h=hm*HK;
+   Q(A,MI.mur,[a[0],ea-.0004,a[1]],[c[0],ec-.0004,c[1]],[c[0],ec+h,c[1]],[a[0],ea+h,a[1]],[Math.max(1,Math.round(lm/3)),1],co)}}
+ function one(w,A){var tg=w.tags||{},g=w.geometry,id=w.id;if(w.type!=="way"||!g||g.length<2)return;var rn=function(k){return hsh(id%1000003,k)};
+  if(tg.highway)return road(tg,g,A,rn);if(tg.barrier)return bar(tg,g,A,rn);if(g.length<4)return;
+  var pts=g.map(function(q){return [X(q.lon),Y(q.lat)]});if(pts[0][0]===pts[pts.length-1][0]&&pts[0][1]===pts[pts.length-1][1])pts.pop();if(pts.length<3)return;
+  var n=pts.length,cx=0,cz=0,ar=0,i;pts.forEach(function(p,k){cx+=p[0];cz+=p[1];var q=pts[(k+1)%n];ar+=p[0]*q[1]-q[0]*p[1]});cx/=n;cz/=n;ar=Math.abs(ar)/2*72931600;
+  var ak=tg.amenity||"",bk=tg.building||"",sh=tg.shop,eb=BY+elevAt(cx,cz)*K,y0=eb-.001;
+  if(!bk&&(ak==="parking"||ak==="fuel")){FP(A,MI.asp,pts,eb+.00012,kc("#ffffff"),8540/4);
+   if(ak==="parking"){if(!LOW){var x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,nc=0;pts.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])});
+     for(var zz=z0+3*MU8;zz<z1&&nc<40;zz+=6*MU8)for(var xx=x0+2*MU8;xx<x1&&nc<40;xx+=3*MU8)if(rn((nc+xx*1e5)|0)<.55&&inside([xx,zz],pts)){nc++;BX(A,MI.con,MI.con,xx,zz,1.8,4.2,0,eb+.00014,eb+.00014+1.4*HK,kc(["#d8d8d8","#222222","#aa1111","#1d3b6b","#c9c9c9","#7a7d80"][(rn(nc)*6)|0]))}}}
+   else{var cw=Math.max(8,Math.min(16,Math.sqrt(ar)*.8)),ch=eb+5*HK;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(s){BX(A,MI.con,MI.con,cx+s[0]*cw*.42*MU8,cz+s[1]*cw*.22*MU8,.5,.5,0,eb,ch,kc("#d9d9d4"))});
+    BX(A,MI.mur,MI.mur,cx,cz,cw,cw*.55,0,ch,ch+.7*HK,kc("#d5281b"));BX(A,MI.cg,MI.flat,cx+cw*.8*MU8,cz,5,4,0,eb,eb+3.2*HK,kc("#ffffff"))}
+   A.nb++;return}
+  if(!bk||ar<9)return;
+  var ty="casa",lv=+tg["building:levels"]||(tg.height?Math.round(+tg.height/3):0);
+  if(/^(school|kindergarten|college|university)$/.test(ak)||bk==="school"||bk==="university")ty="esc";
+  else if(/^(hospital|clinic)$/.test(ak)||bk==="hospital")ty="hosp";
+  else if(sh==="supermarket"||sh==="mall"||bk==="supermarket")ty="mkt";
+  else if(sh||tg.office||/^(retail|commercial|office|kiosk)$/.test(bk))ty="com";
+  else if(/^(industrial|warehouse|factory)$/.test(bk))ty="ind";
+  else if(bk==="apartments"||lv>=4||(bk==="residential"&&ar>200)||(bk==="yes"&&ar>600&&rn(1)<.6))ty="apt";
+  else if(ar>1500)ty="ind";
+  var fh={casa:3,apt:2.9,com:3.6,esc:3.6,hosp:3.8,mkt:6.5,ind:7.5}[ty];
+  if(!lv)lv=ty==="casa"?1+(rn(2)<.3?1:0):ty==="apt"?Math.min(18,4+Math.floor(rn(3)*7+ar/160)):ty==="com"?1+Math.floor(rn(4)*3):ty==="esc"?2:ty==="hosp"?3+Math.floor(rn(5)*4):1;
+  if(ty==="mkt"||ty==="ind")lv=1;lv=Math.max(1,Math.min(40,lv));
+  var hm=lv*fh,gy=eb+fh*HK,y1=eb+hm*HK,wm=ty==="casa"?["ru",rn(11)<.4?"rr":"rg"]:ty==="apt"?["au","ag"]:ty==="com"?["cu","cg"]:ty==="mkt"?["mk","mk"]:ty==="ind"?["mur","mur"]:["pu","pg"],
+   co=ty==="casa"||ty==="apt"?pk(PC,rn(12)):ty==="esc"?kc(rn(13)<.5?"#f6dc6b":"#f4f1ea"):ty==="ind"?kc("#cfcfca"):pk(CC2,rn(14)),rf=.8+rn(15)*.3,rco=new THREE.Color(rf,rf*(.92+rn(16)*.1),rf*(.9+rn(17)*.1)),pl=kc("#e6e1d6"),sk=kc("#8a8277");
+  for(i=0;i<n;i++){var a=pts[i],c=pts[(i+1)%n],lm=Math.hypot(c[0]-a[0],c[1]-a[1])*8540,nb=Math.max(1,Math.round(lm/(ty==="casa"?5:4))),fac=lm>=4.5&&ty!=="ind"&&(ty!=="casa"||rn(20+i)<.8);
+   Q(A,MI.mur,[a[0],y0,a[1]],[c[0],y0,c[1]],[c[0],eb,c[1]],[a[0],eb,a[1]],[1,1],sk);
+   if(fac){Q(A,MI[wm[1]],[a[0],eb,a[1]],[c[0],eb,c[1]],[c[0],gy,c[1]],[a[0],gy,a[1]],[nb,1],co);if(lv>1)Q(A,MI[wm[0]],[a[0],gy,a[1]],[c[0],gy,c[1]],[c[0],y1,c[1]],[a[0],y1,a[1]],[nb,lv-1],co)}
+   else Q(A,MI.mur,[a[0],eb,a[1]],[c[0],eb,c[1]],[c[0],y1,c[1]],[a[0],y1,a[1]],[Math.max(1,Math.round(lm/4)),Math.max(1,hm/3)],co)}
+  var rm=rn(21)<.7?"tile":"fib";
+  if(ty==="casa"&&n===4&&ar<400&&rn(22)<.8){var l0=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1]),l1=Math.hypot(pts[2][0]-pts[1][0],pts[2][1]-pts[1][1]),s0=l0>=l1?0:1,pa=pts[s0],pb=pts[(s0+1)%4],pc=pts[(s0+2)%4],pd=pts[(s0+3)%4],
+    m1=[(pb[0]+pc[0])/2,(pb[1]+pc[1])/2],m2=[(pd[0]+pa[0])/2,(pd[1]+pa[1])/2],sw=Math.min(l0,l1)*8540,rh=Math.min(sw*.22,2.3)*HK,yr=y1+rh,LL=Math.max(l0,l1)*8540/1.3,SS=Math.hypot(sw/2,rh/HK)/1.3;
+   Q(A,MI[rm],[pa[0],y1,pa[1]],[pb[0],y1,pb[1]],[m1[0],yr,m1[1]],[m2[0],yr,m2[1]],[LL,SS],rco);
+   Q(A,MI[rm],[pc[0],y1,pc[1]],[pd[0],y1,pd[1]],[m2[0],yr,m2[1]],[m1[0],yr,m1[1]],[LL,SS],rco);
+   TR(A,MI.mur,[pb[0],y1,pb[1]],[pc[0],y1,pc[1]],[m1[0],yr,m1[1]],[0,0,2,0,1,1],co);TR(A,MI.mur,[pd[0],y1,pd[1]],[pa[0],y1,pa[1]],[m2[0],yr,m2[1]],[0,0,2,0,1,1],co)}
+  else{FP(A,ty==="ind"?MI.fib:MI.flat,pts,y1+.00005,ty==="ind"?rco:kc("#ffffff"),8540/3);
+   if(!LOW&&ty!=="ind"){if(ty!=="casa")for(i=0;i<n;i++){var a2=pts[i],c2=pts[(i+1)%n];Q(A,MI.mur,[a2[0],y1,a2[1]],[c2[0],y1,c2[1]],[c2[0],y1+.9*HK,c2[1]],[a2[0],y1+.9*HK,a2[1]],[Math.max(1,Math.hypot(c2[0]-a2[0],c2[1]-a2[1])*8540/4),1],pl)}
+    if(rn(23)<.7)BX(A,MI.con,MI.con,cx,cz,1.8,1.8,0,y1,y1+1.4*HK,kc(rn(24)<.6?"#2a6db5":"#d9d9d4"))}}
+  A.nb++}
+ function F32(l){var t=0;l.forEach(function(a){t+=a.length});var o=new Float32Array(t);t=0;l.forEach(function(a){o.set(a,t);t+=a.length});return o}
+ function NA(){var a=ML.map(function(){return {p:[],u:[],c:[]}});a.ok=0;a.nb=0;return a}
+ function fin(A){if(!A.ok)return {m:null,n:0};var g=new THREE.BufferGeometry(),P=[],U=[],Cl=[],st=0,mats=[],gi=0;
+  A.forEach(function(s,k){var nv=s.p.length/3;if(!nv)return;P.push(s.p);U.push(s.u);Cl.push(s.c);g.addGroup(st,nv,gi++);mats.push(ML[k]);st+=nv});
+  g.setAttribute("position",new THREE.BufferAttribute(F32(P),3));g.setAttribute("uv",new THREE.BufferAttribute(F32(U),2));g.setAttribute("color",new THREE.BufferAttribute(F32(Cl),3));g.computeVertexNormals();g.computeBoundingSphere();
+  return {m:new THREE.Mesh(g,mats),n:A.nb}}
+ // monta em fatias de 7 ms por quadro para não travar o celular
+ function mkB(els,cb){var A=NA(),i=0,cap=LOW?1800:5000;(function step(){var t=performance.now();while(i<els.length&&performance.now()-t<7){var w=els[i++];if(A.nb>=cap&&!(w.tags&&w.tags.highway))continue;try{one(w,A)}catch(x){}}if(i<els.length)setTimeout(step,0);else cb(fin(A))})()}
+ function bReq(c){c.st=1;bAct++;var s=c.j*CS,w=c.i*CS,bb="("+s+","+w+","+(s+CS)+","+(w+CS)+")",ck="https://osm.cache/v2/"+c.i+"_"+c.j,
+  q='[out:json][timeout:30];(way["building"]'+bb+';way["amenity"~"^(parking|fuel)$"]'+bb+';way["barrier"~"^(wall|fence|gate)$"]'+bb+';way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service)$"]'+bb+';);out geom 9000;';
+  function ok(js){mkB(js.elements||[],function(o){if(o.m){c.mesh=o.m;c.mesh.visible=false;bg.add(c.mesh)}c.n=o.n;bCount+=o.n;c.st=2;bAct--;dirty=true})}
+  function fail(){c.st=3;c.tr++;c.at=Date.now()+(c.tr<3?15000:1e9);bErr++;bAct--}
+  cget(ck).then(function(b){if(b)return b.text().then(function(t){ok(JSON.parse(t))});
+   return fetch(BEP[c.tr%BEP.length],{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"}}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){var js=JSON.parse(t);cput(ck,new Blob([t]));ok(js)})}).catch(fail)}
+ function bUpd(dist){bg.visible=SATON&&BON_&&drawn>0&&dist<(LOW?.25:.45);if(!bg.visible)return;
   var rd=Math.max(.003,dist*.115),tl=(ct.target.x+260)/13-74,tb=6-(ct.target.z+260)/13,i0=Math.floor((tl-rd)/CS),i1=Math.floor((tl+rd)/CS),j0=Math.floor((tb-rd)/CS),j1=Math.floor((tb+rd)/CS),want={},now=Date.now(),list=[];
-  if((i1-i0+1)*(j1-j0+1)>9){i0=i1=Math.floor(tl/CS);j0=j1=Math.floor(tb/CS)}
+  if((i1-i0+1)*(j1-j0+1)>(LOW?4:9)){i0=i1=Math.floor(tl/CS);j0=j1=Math.floor(tb/CS)}
   for(var j=j0;j<=j1;j++)for(var i=i0;i<=i1;i++){var k=i+"_"+j,c=cells[k]||(cells[k]={i:i,j:j,st:0,tr:0,at:0,n:0,use:0});c.use=now;want[k]=c;if((c.st===0||(c.st===3&&c.at<now))&&bAct<2)list.push(c)}
   list.sort(function(a,b){return Math.hypot(a.i*CS+CS/2-tl,a.j*CS+CS/2-tb)-Math.hypot(b.i*CS+CS/2-tl,b.j*CS+CS/2-tb)});if(list.length&&bAct<2)bReq(list[0]);
   var ks=Object.keys(cells);ks.forEach(function(k){var c=cells[k];if(c.mesh)c.mesh.visible=!!want[k]});
-  if(ks.length>40)ks.map(function(k){return cells[k]}).filter(function(c){return !want[c.i+"_"+c.j]&&c.st!==1}).sort(function(a,b){return a.use-b.use}).slice(0,ks.length-40).forEach(function(c){if(c.mesh){bg.remove(c.mesh);c.mesh.geometry.dispose();bCount-=c.n}delete cells[c.i+"_"+c.j]})}
+  if(ks.length>CMAX)ks.map(function(k){return cells[k]}).filter(function(c){return !want[c.i+"_"+c.j]&&c.st!==1}).sort(function(a,b){return a.use-b.use}).slice(0,ks.length-CMAX).forEach(function(c){if(c.mesh){bg.remove(c.mesh);c.mesh.geometry.dispose();bCount-=c.n}delete cells[c.i+"_"+c.j]})}
  var stEl=document.getElementById("sat-st"),stT=0;
  function hud(){var t=Date.now();if(!stEl||t-stT<500)return;stT=t;
-  stEl.textContent=!SATON?"":(errs>=8&&!okAny)?"⚠️ Satélite sem conexão com o servidor de imagens":"🛰️ zoom "+curZ+" · "+drawn+" imagens"+(BON_?" · 🏠 "+bCount+" prédios reais"+(bErr&&!bCount?" (carregando…)":""):"")}
+  stEl.textContent=!SATON?"":(errs>=8&&!okAny)?"⚠️ Satélite sem conexão com o servidor de imagens":"🛰️ zoom "+curZ+" · "+drawn+" imagens · "+pname()+(hits?" · cache "+hits:"")+(BON_?" · 🏠 "+bCount+" prédios reais"+(bErr&&!bCount?" (carregando…)":""):"")}
  var api={
   on:function(){return SATON},
   tick:function(){if(!SATON){return}
    var dist=cam.position.distanceTo(ct.target),nr=Math.max(.0008,Math.min(.5,dist*.04));if(Math.abs(nr-cam.near)/cam.near>.12){cam.near=nr;cam.updateProjectionMatrix()}
    follow();update();if(drawn>0)hideExtras();bUpd(dist);hud()},
-  apply:function(){grp.visible=SATON;bg.visible=SATON&&BON_;ct.minDistance=SATON?.012:2.2;ct.zoomSpeed=SATON?2.2:1;if(cr)cr.hidden=!SATON;if(bnm)bnm.hidden=!SATON;var bpd=document.getElementById("bpd");if(bpd){bpd.hidden=!SATON;bpd.classList.toggle("on",BON_)}
+  apply:function(){grp.visible=SATON;bg.visible=SATON&&BON_;ct.minDistance=SATON?.012:2.2;ct.zoomSpeed=SATON?2.2:1;if(cr)cr.hidden=!SATON;credEx();if(bnm)bnm.hidden=!SATON;var bpd=document.getElementById("bpd");if(bpd){bpd.hidden=!SATON;bpd.classList.toggle("on",BON_)}
    if(bsat){lab("bsat",SATON?"Satélite":"Mapa");bsat.classList.toggle("on",SATON)}if(bnm)bnm.classList.toggle("on",NMON);
    if(!SATON){cam.near=.5;cam.updateProjectionMatrix();last=""}else{dirty=true;lastT=0}},
   refresh:function(){dirty=true;lastT=0;for(var k in C){if(C[k].l==="r"&&C[k].mesh)C[k].mesh.visible=false}},
